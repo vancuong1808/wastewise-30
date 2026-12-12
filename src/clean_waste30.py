@@ -16,8 +16,8 @@ Stages (each caches its output in --out, rerun with --force to recompute):
   finalize merge review decisions (review.csv) into manifest.csv + summary.json
 
 Usage:
-  python src/clean_waste30.py --raw E:/wastewise-30/data/raw/images/images \
-      --out E:/wastewise-30/data/clean --stage all
+  python src/clean_waste30.py --raw data/raw/images/images \
+      --out data/clean --stage all
 """
 
 from __future__ import annotations

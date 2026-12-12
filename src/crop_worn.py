@@ -5,7 +5,7 @@ pixels (upper clothes, dress, coat, skirt, pants, scarf, belt, bag), drops head/
 hair/skin, and crops the garment box with a small margin. Faces are excluded by
 starting the crop below the lowest face/hair pixel when they overlap.
 
-Output: E:/wastewise-30/data/worn_crops/<id>.png (256 short side) + crops.csv.
+Output: data/worn_crops/<id>.png (256 short side) + crops.csv.
 """
 
 import argparse
@@ -20,7 +20,7 @@ from PIL import Image
 os.environ.setdefault("HF_HOME", "E:/cnntention-data/hf-cache")
 from transformers import AutoImageProcessor, SegformerForSemanticSegmentation  # noqa: E402
 
-RAW = Path("E:/wastewise-30/data/raw/images/images")
+RAW = Path(__file__).resolve().parents[1] / "data" / "raw" / "images" / "images"
 REPO = Path(__file__).resolve().parents[1]
 MODEL = "mattmdjaga/segformer_b2_clothes"
 # Labels of this model: 0 bg, 1 hat, 2 hair, 3 sunglasses, 4 upper-clothes, 5 skirt, 6 pants,
@@ -32,7 +32,7 @@ HEAD = [1, 2, 3, 11]
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, default=Path("E:/wastewise-30/data/worn_crops"))
+    parser.add_argument("--out", type=Path, default=Path("data/worn_crops"))
     parser.add_argument("--margin", type=float, default=0.06)
     parser.add_argument("--min-area", type=float, default=0.06, help="min garment share of the image")
     args = parser.parse_args()

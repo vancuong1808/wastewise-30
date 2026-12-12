@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from PIL import Image
 
-DATA = Path("E:/wastewise-30/data")
+DATA = Path(__file__).resolve().parents[1] / "data"
 REPO = Path(__file__).resolve().parents[1]
 
 # Validated categorical palette (light surface), fixed order; ink and grid tokens.

@@ -48,6 +48,9 @@ pipeline/    waste30-data-pipeline.ipynb: the whole pipeline in one notebook
 src/         the same steps as Python modules (for deployment)
 decisions/   every human/agent review decision (versioned in git)
 docs/        method, external-data report, WasteNet v3 audit, review rules, report charts
+             research-notes/: model R&D notes (baselines, related work)
+training/    Kaggle training notebook (waste30-clean-resnet.ipynb: split, augmentation,
+             hand-written ResNet-18/34/50 benchmark) + the script that generates it
 data/        (not in git) raw/ · clean/ · external/ · wastenet-v3/ · worn_crops/ · final/waste30-clean/
 ```
 
@@ -56,6 +59,7 @@ data/        (not in git) raw/ · clean/ · external/ · wastenet-v3/ · worn_cr
 - Environment: a Python env with CUDA torch, open_clip, transformers, scikit-learn, pandas and Pillow.
   - Locally this is `E:/cnntention-data/clean-env`, registered as the Jupyter kernel **Python (cnntention clean-env)**.
   - Model weights are cached in `HF_HOME` (`E:/cnntention-data/hf-cache`).
+- Paths are relative to the project root, so the folder can live anywhere.
 - Data: put the raw dataset at `data/raw/images/images/<class>/<default|real_world>/*.png`.
 - Run: open the notebook from `pipeline/` and turn steps on with the `RUN` flags.
   - By default only steps 5–6 run. They rebuild `data/final/waste30-clean` from the saved decisions, and the result is byte-identical.

@@ -548,7 +548,7 @@ def finalize(out, report, root):
         "",
         "Non-square inputs are resized preserving aspect ratio and center-cropped to 256x256; short side <96 is excluded. Provenance, source reference, author, licence note/URL, original SHA-256, scores and review reason are preserved per image. Dataset research-use notes are retained verbatim and do not imply redistribution permission. No optional new web images were collected.",
         "",
-        "Outputs: `E:/wastewise-30/data/external/external_manifest.csv`, `review.csv`, `candidates.csv`, `review_sheets/`, `summary.json`, `scoring_rules.json`, and `alistairking_manifest_snapshot.csv`. Rerun stages with `--stage scan,embed,dedup,score` then `--stage finalize` after review. CLIP-based checks share model blind spots; the correlation guard does not prove absence of every crop/watermark variant.",
+        "Outputs: `data/external/external_manifest.csv`, `review.csv`, `candidates.csv`, `review_sheets/`, `summary.json`, `scoring_rules.json`, and `alistairking_manifest_snapshot.csv`. Rerun stages with `--stage scan,embed,dedup,score` then `--stage finalize` after review. CLIP-based checks share model blind spots; the correlation guard does not prove absence of every crop/watermark variant.",
     ]
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -593,9 +593,9 @@ def verify(out, root):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root", type=Path, default=Path("E:/wastewise-30/data/wastenet-v3"))
-    p.add_argument("--base", type=Path, default=Path("E:/wastewise-30/data/clean"))
-    p.add_argument("--out", type=Path, default=Path("E:/wastewise-30/data/external"))
+    p.add_argument("--root", type=Path, default=Path("data/wastenet-v3"))
+    p.add_argument("--base", type=Path, default=Path("data/clean"))
+    p.add_argument("--out", type=Path, default=Path("data/external"))
     p.add_argument("--stage", default="scan,embed,dedup,score")
     p.add_argument("--against-external", type=Path, action="append")
     p.add_argument("--review-all", action="store_true")

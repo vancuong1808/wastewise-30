@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA = Path("E:/wastewise-30/data")
+DATA = Path(__file__).resolve().parents[1] / "data"
 RAW = DATA / "raw" / "images" / "images"
 REPO = Path(__file__).resolve().parents[1]
 

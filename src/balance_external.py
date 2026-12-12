@@ -536,7 +536,7 @@ def merge(out, base, previous, batches, report, target_total=400, clothing_excep
         "",
         "All classes except the deliberate clothing exception keep the 50% cap. Shares cannot be equalized exactly while satisfying fixed class counts and caps. Use fixed group-disjoint alistairking validation/test data and report class and scene metrics. The specified correlation rule can miss materially cropped or watermarked copies; it is not proof of zero residual visual overlap.",
         "",
-        "Reproduction: `collect_external.py` (cached source collection), `balance_external.py --stage prepare` (immutable batches), `ingest_external.py --against-external ... --review-all` (CUDA features, scoring and review sheets), finalize/verify, then `balance_external.py --stage merge`. Audit evidence lives under `E:/wastewise-30/data/external/balance/`; per-image final decisions are in `balancing_decisions.csv`. No alistairking source or cleaner output was modified.",
+        "Reproduction: `collect_external.py` (cached source collection), `balance_external.py --stage prepare` (immutable batches), `ingest_external.py --against-external ... --review-all` (CUDA features, scoring and review sheets), finalize/verify, then `balance_external.py --stage merge`. Audit evidence lives under `data/external/balance/`; per-image final decisions are in `balancing_decisions.csv`. No alistairking source or cleaner output was modified.",
     ]
     prior_text = report.read_text(encoding="utf-8").split("\n## Balancing round")[0].rstrip()
     prior_lines = prior_text.splitlines()
@@ -572,9 +572,9 @@ def merge(out, base, previous, batches, report, target_total=400, clothing_excep
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=Path("E:/wastewise-30/data/external/balance"))
-    p.add_argument("--base", type=Path, default=Path("E:/wastewise-30/data/clean"))
-    p.add_argument("--previous", type=Path, default=Path("E:/wastewise-30/data/external"))
+    p.add_argument("--out", type=Path, default=Path("data/external/balance"))
+    p.add_argument("--base", type=Path, default=Path("data/clean"))
+    p.add_argument("--previous", type=Path, default=Path("data/external"))
     p.add_argument("--stage", choices=("pool", "prepare", "merge"), default="pool")
     p.add_argument("--batch", default="batch1")
     p.add_argument("--exclude-batch", action="append", default=[])

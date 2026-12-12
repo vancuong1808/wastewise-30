@@ -737,9 +737,9 @@ def clothing(out, sample_size=480):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=Path("E:/wastewise-30/data/external/balance"))
-    p.add_argument("--base", type=Path, default=Path("E:/wastewise-30/data/clean"))
-    p.add_argument("--previous", type=Path, default=Path("E:/wastewise-30/data/external"))
+    p.add_argument("--out", type=Path, default=Path("data/external/balance"))
+    p.add_argument("--base", type=Path, default=Path("data/clean"))
+    p.add_argument("--previous", type=Path, default=Path("data/external"))
     p.add_argument(
         "--labels", help="Optional comma-separated target classes for a resumed collection"
     )

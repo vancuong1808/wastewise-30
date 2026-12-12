@@ -85,3 +85,4 @@ data/        (not in git) raw/ · clean/ · external/ · wastenet-v3/ · worn_cr
 - Use WasteWise-30 for non-commercial research only.
 
 **Topics:** `waste-classification` `recycling` `dataset-curation` `data-cleaning` `computer-vision` `image-classification` `deduplication` `label-noise` `clip` `kaggle`
+# wastewise-30

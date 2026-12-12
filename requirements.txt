@@ -1,0 +1,14 @@
+# Tested versions (Python 3.13, CUDA 12.6). Install torch from the CUDA index, e.g.
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+torch==2.14.1
+torchvision==0.29.1
+open-clip-torch==4.3.0
+transformers==5.27.1
+scikit-learn==1.10.0
+numpy==2.5.4
+pandas==3.1.2
+pillow==13.0.0
+matplotlib==3.11.2
+requests==2.34.2
+ipykernel==7.4.0
+kaggle

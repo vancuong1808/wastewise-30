@@ -1,0 +1,6 @@
+# Images and generated data live on disk and on Kaggle (cunity/waste30-clean), not in git.
+data/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.npy

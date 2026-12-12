@@ -1,0 +1,8 @@
+outcome,images,restored_train_only
+kept (relabelled where needed),7966,0
+duplicate copy,4668,0
+same image filed under two classes,748,0
+off-topic,552,213
+target object absent,293,0
+drawing / graphic / template,366,110
+"wrong object, people modelling, other",407,42

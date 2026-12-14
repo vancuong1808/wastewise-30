@@ -23,6 +23,20 @@ The final dataset is on Kaggle as `cunity/waste30-clean` (private). Inside it:
 - the images;
 - the `report/` folder with the charts and tables.
 
+## Baseline results
+
+Hand-written ResNets trained from scratch, 80 epochs, mean of 3 seeds:
+
+| Model | Val macro-F1 | Test accuracy | Test macro-F1 |
+|---|---:|---:|---:|
+| ResNet-18 | 69.5 | 70.5 | 69.0 |
+| ResNet-34 | 69.9 | 71.0 | 69.5 |
+| **ResNet-50** | **73.0** | **73.3** | **71.9** |
+
+Protocol, ablation and analysis: [`docs/results.md`](docs/results.md).
+
+![train val test](results/benchmark-80ep/merged/overview.png)
+
 ## Pipeline
 
 One notebook runs everything: [`pipeline/waste30-data-pipeline.ipynb`](pipeline/waste30-data-pipeline.ipynb). The same code is split into modules in `src/` for deployment.
@@ -49,8 +63,9 @@ src/         the same steps as Python modules (for deployment)
 decisions/   every human/agent review decision (versioned in git)
 docs/        method, external-data report, WasteNet v3 audit, review rules, report charts
              research-notes/: model R&D notes (baselines, related work)
-training/    Kaggle training notebook (waste30-clean-resnet.ipynb: split, augmentation,
-             hand-written ResNet-18/34/50 benchmark) + the script that generates it
+training/    Kaggle training notebook (waste30-clean-resnet.ipynb), the script that generates it,
+             and merge_benchmark.py
+results/     metrics, charts, logs and notebooks of the ablation and baseline runs
 data/        (not in git) raw/ · clean/ · external/ · wastenet-v3/ · worn_crops/ · final/waste30-clean/
 ```
 
@@ -67,7 +82,22 @@ data/        (not in git) raw/ · clean/ · external/ · wastenet-v3/ · worn_cr
   - Step 2 also needs the network.
   - Review rules: [`docs/review-rules.md`](docs/review-rules.md).
 
+## Training
+
+```
+cd training
+python make_clean_notebook.py waste30-resnet-baselines.ipynb waste30-clean-resnet.ipynb
+```
+
+Run the notebook on Kaggle (T4) with the `cunity/waste30-clean` dataset attached. One run trains one model on three seeds; set it in the `MODELS` line. Put the downloaded `resnet18/`, `resnet34/`, `resnet50/` output folders in one directory, then:
+
+```
+python training/merge_benchmark.py <directory>
+```
+
 ## Documentation
+
+- [`docs/results.md`](docs/results.md): baseline results, data ablation, model-or-data analysis
 
 - [`docs/waste30-cleaning.md`](docs/waste30-cleaning.md): cleaning method and findings
 - [`docs/external-data.md`](docs/external-data.md): external sources, licences, leak checks, balancing
@@ -85,4 +115,3 @@ data/        (not in git) raw/ · clean/ · external/ · wastenet-v3/ · worn_cr
 - Use WasteWise-30 for non-commercial research only.
 
 **Topics:** `waste-classification` `recycling` `dataset-curation` `data-cleaning` `computer-vision` `image-classification` `deduplication` `label-noise` `clip` `kaggle`
-# wastewise-30

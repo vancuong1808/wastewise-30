@@ -1,0 +1,11 @@
+true,predicted,count
+cardboard_packaging,cardboard_boxes,7
+eggshells,cardboard_boxes,5
+food_waste,eggshells,5
+cardboard_boxes,cardboard_packaging,5
+eggshells,tea_bags,4
+plastic_detergent_bottles,glass_beverage_bottles,4
+plastic_soda_bottles,glass_beverage_bottles,4
+aluminum_soda_cans,aerosol_cans,4
+plastic_soda_bottles,plastic_water_bottles,4
+disposable_plastic_cutlery,office_paper,4

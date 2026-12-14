@@ -1,0 +1,4 @@
+model,runs,train_accuracy_mean_pct,train_accuracy_std_pct,train_macro_f1_mean_pct,train_macro_f1_std_pct,val_accuracy_mean_pct,val_accuracy_std_pct,val_macro_f1_mean_pct,val_macro_f1_std_pct,test_accuracy_mean_pct,test_accuracy_std_pct,test_macro_f1_mean_pct,test_macro_f1_std_pct,test_default_accuracy_mean_pct,test_default_accuracy_std_pct,test_real_world_accuracy_mean_pct,test_real_world_accuracy_std_pct
+resnet18,3,55.99,0.92,52.67,1.15,49.18,1.24,45.73,1.17,48.86,0.88,46.53,1.26,52.27,1.73,45.31,0.43
+resnet34,3,57.19,0.29,53.55,0.54,49.79,0.6,46.47,0.67,49.62,0.52,46.98,0.89,52.1,1.38,47.04,0.43
+resnet50,3,60.38,0.48,57.26,0.59,52.75,1.01,50.14,0.92,52.47,0.62,49.95,0.68,56.26,0.91,48.53,0.35

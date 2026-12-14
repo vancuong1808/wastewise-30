@@ -1,0 +1,11 @@
+true,predicted,count
+cardboard_packaging,cardboard_boxes,26
+cardboard_boxes,cardboard_packaging,20
+plastic_soda_bottles,glass_beverage_bottles,14
+steel_food_cans,aluminum_food_cans,13
+plastic_soda_bottles,plastic_water_bottles,13
+paper_cups,styrofoam_cups,12
+aluminum_food_cans,steel_food_cans,12
+styrofoam_food_containers,plastic_food_containers,11
+food_waste,eggshells,9
+glass_food_jars,plastic_cup_lids,9

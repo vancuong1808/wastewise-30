@@ -29,7 +29,7 @@ put(0, """# waste30-clean-resnet
 Pipeline **Recyclable and Household Waste Classification** (30 lớp) trên **bộ đã làm sạch**:
 - **7.966 ảnh alistairking** còn lại sau khi loại ảnh trùng, ảnh trùng khác nhãn, ảnh không có vật, minh họa, người mặc đồ… (`scripts/clean_waste30.py`, soát tay).
 - **2.116 ảnh ngoài** đã duyệt (WasteNet v3, RealWaste, Open Images, Commons, clothing CC0…), **chỉ dùng cho train**.
-- **367 ảnh alistairking đưa lại, chỉ dùng cho train** (soát tay, nhãn đúng, vật rõ): `stylized` 153 ảnh vẽ/render/trang báo số, `worn` 182 ảnh quần áo đang mặc **đã cắt lấy phần áo, bỏ mặt** (`scripts/crop_worn.py`), `restored` 32 ảnh giá/chồng quần áo.
+- **366 ảnh alistairking đưa lại, chỉ dùng cho train** (soát tay, nhãn đúng, vật rõ): `stylized` 153 ảnh vẽ/render/trang báo số, `worn` 181 ảnh quần áo đang mặc **đã cắt lấy phần áo, bỏ mặt** (`scripts/crop_worn.py`), `restored` 32 ảnh giá/chồng quần áo.
 
 Mục tiêu notebook:
 1. **Chia split** theo nhóm ảnh: val/test **chỉ lấy từ alistairking**, phân tầng theo lớp × domain; ảnh ngoài luôn ở train.
@@ -95,7 +95,7 @@ def search(predicate, what):
 
 
 manifest_path = Path(MANIFEST_PATH) if MANIFEST_PATH else search(
-    lambda p: p.name == "manifest.csv" and (p.parent / "dataset-metadata.json").is_file(), "manifest.csv")
+    lambda p: p.name == "manifest.csv" and (p.parent / "worn").is_dir(), "manifest.csv")
 with manifest_path.open(encoding="utf-8") as stream:
     rows = list(csv.DictReader(stream))
 # Bản đầy đủ: mọi ảnh nằm trong dataset (root=package). Bản lite: ảnh alistairking đọc từ dataset gốc.
@@ -219,6 +219,161 @@ sub(13, "dataset_root=str(root), classes=classes,",
     "manifest=str(manifest_path), train_extras=TRAIN_EXTRAS,\n"
     "    class_weighting=CLASS_WEIGHTING, class_weights=CLASS_WEIGHTS,\n"
     "    train_counts=train_counts.tolist(), classes=classes,")
+
+# ---- Ablation + đường test + biểu đồ tổng quan ----
+put(0, get(0) + """
+## Hai giai đoạn (`STAGE`)
+
+1. `"ablation"`: ResNet-18, 4 cấu hình ảnh chỉ-train (`core`, `+external`, `+external+stylized`, `full`), cùng val/test.
+2. `"benchmark"`: chọn `TRAIN_EXTRAS` theo kết quả giai đoạn 1 rồi chạy ResNet-18/34/50 × 3 seed.
+
+`worn` và `restored` chỉ có ở lớp `clothing`; `stylized` nhiều nhất ở `newspaper`. F1 **validation** của hai lớp này
+nằm ở cột `val_f1_clothing`, `val_f1_newspaper` trong `results.csv`. `per-class.csv` tính trên test, chỉ để báo cáo.
+Đường test theo epoch **chỉ để theo dõi**: checkpoint và mọi lựa chọn đều dựa trên validation.
+""")
+
+# Cấu hình
+sub(1, 'TRAIN_EXTRAS = ("external", "stylized", "worn", "restored")  # nhóm chỉ-train; () = chỉ alistairking sạch\n',
+    'STAGE = os.environ.get("WASTE30_STAGE", "ablation")   # "ablation" | "benchmark"\n'
+    'ALL_EXTRAS = ("external", "stylized", "worn", "restored")\n'
+    'TRAIN_EXTRAS = ALL_EXTRAS     # chỉ dùng cho benchmark; () = chỉ alistairking sạch\n'
+    'ABLATIONS = {"core": (), "ext": ("external",), "ext+sty": ("external", "stylized"), "full": ALL_EXTRAS}\n'
+    'ABLATION_ARCH = "resnet18"\n'
+    'ABLATION_SEEDS = (42,)        # tăng lên (42, 123, 777) nếu còn quota GPU\n')
+sub(1, 'kaggle = Path("/kaggle/input").is_dir()',
+    'assert STAGE in ("ablation", "benchmark"), STAGE\n'
+    'if STAGE == "ablation":\n'
+    '    TRAIN_EXTRAS, TRAIN_SEEDS = ALL_EXTRAS, ABLATION_SEEDS\n'
+    '    VARIANTS = {name: (ABLATION_ARCH, extras) for name, extras in ABLATIONS.items()}\n'
+    'else:\n'
+    '    VARIANTS = {name: (name, TRAIN_EXTRAS) for name in MODELS}\n'
+    'ARCHS = tuple(dict.fromkeys(arch for arch, _ in VARIANTS.values()))\n'
+    'MODELS = tuple(VARIANTS)      # nhãn dùng trong bảng và biểu đồ\n'
+    'kaggle = Path("/kaggle/input").is_dir()')
+sub(1, '"waste30-clean-resnet" + ("-" + "+".join(TRAIN_EXTRAS) if TRAIN_EXTRAS else "-core")',
+    '"waste30-clean-resnet-" + STAGE\n    + ("" if STAGE == "ablation" else "-" + ("+".join(TRAIN_EXTRAS) or "core"))')
+
+# Mean/std và tập train_eval chỉ lấy từ ảnh lõi, để mọi cấu hình dùng chung
+sub(8, 'train_array = images[splits["train"]]',
+    'core_train = [i for i in splits["train"] if not train_only[i]]\ntrain_array = images[core_train]')
+sub(8, 'np.array_split(np.arange(len(train_array)), max(1, len(train_array) // 512))',
+    'np.array_split(np.arange(len(core_train)), max(1, len(core_train) // 512))')
+sub(8, 'MEAN = (pixel_mean / len(splits["train"])).tolist()', 'MEAN = (pixel_mean / len(core_train)).tolist()')
+sub(8, 'STD = np.sqrt(pixel_sq / len(splits["train"]) - np.square(MEAN)).tolist()',
+    'STD = np.sqrt(pixel_sq / len(core_train) - np.square(MEAN)).tolist()')
+
+start = get(8).index('train_counts = np.bincount')
+end = get(8).index('eval_rng = random.Random(SPLIT_SEED)')
+put(8, get(8)[:start] + """def variant_train(label):
+    extras = VARIANTS[label][1]
+    return [i for i in splits["train"] if not train_only[i] or domains[i] in extras]
+
+
+def class_weights(indices):
+    counts_ = np.bincount(labels[indices], minlength=NUM_CLASSES)
+    if CLASS_WEIGHTING != "sqrt_inv":
+        return [1.0] * NUM_CLASSES
+    weights = 1 / np.sqrt(np.maximum(counts_, 1))
+    return (weights / weights.mean()).tolist()
+
+
+for label in MODELS:
+    n = np.bincount(labels[variant_train(label)], minlength=NUM_CLASSES)
+    print(f"{label:<10} train {n.sum():>6} ảnh | mỗi lớp {n.min()}–{n.max()}")
+
+""" + get(8)[end:])
+sub(8, 'train_eval_indices = sorted(eval_rng.sample(splits["train"], min(len(splits["train"]), len(splits["val"]))))',
+    'train_eval_indices = sorted(eval_rng.sample(core_train, min(len(core_train), len(splits["val"]))))')
+sub(8, 'def loaders(seed):', 'def loaders(seed, train_indices):')
+sub(8, '"train": make(splits["train"], train_transform, True),', '"train": make(train_indices, train_transform, True),')
+
+sub(10, 'for name in MODELS:\n    print(', 'for name in ARCHS:\n    print(')
+
+# fit
+sub(12, 'base = build_model(name).to(device', 'base = build_model(VARIANTS[name][0]).to(device')
+sub(12, 'weight=torch.tensor(CLASS_WEIGHTS, device=device)',
+    'weight=torch.tensor(class_weights(variant_train(name)), device=device)')
+sub(12, 'val_scores, _ = metrics(*predict(ema.module, data["val"]))\n',
+    'val_scores, _ = metrics(*predict(ema.module, data["val"]))\n'
+    '        test_scores, _ = metrics(*predict(ema.module, data["test"]))   # chỉ để vẽ, không dùng để chọn\n')
+sub(12, '**{f"val_{k}": v for k, v in val_scores.items()},',
+    '**{f"val_{k}": v for k, v in val_scores.items()},\n'
+    '            **{f"test_{k}": v for k, v in test_scores.items()},')
+sub(12, 'row = {"model": name, "seed": seed, "best_epoch": best[1], "val_macro_f1": best[0]}',
+    'row = {"model": name, "seed": seed, "best_epoch": best[1], "val_macro_f1": best[0],\n'
+    '           "train_images": len(variant_train(name)), "val_accuracy": history[best[1] - 1]["val_accuracy"],\n'
+    '           "train_accuracy": history[best[1] - 1]["train_accuracy"],\n'
+    '           "train_macro_f1": history[best[1] - 1]["train_macro_f1"]}')
+
+# config + vòng chạy
+sub(13, 'class_weighting=CLASS_WEIGHTING, class_weights=CLASS_WEIGHTS,\n    train_counts=train_counts.tolist(), ',
+    'class_weighting=CLASS_WEIGHTING, stage=STAGE, variants=VARIANTS,\n    ')
+sub(13, 'fit(name, seed, loaders(seed))', 'fit(name, seed, loaders(seed, variant_train(name)))')
+
+# Tổng hợp
+sub(15, 'for key in ("val_macro_f1", "test_accuracy",', 'for key in ("train_accuracy", "train_macro_f1", "val_accuracy", "val_macro_f1", "test_accuracy",')
+sub(15, 'entry.update(parameters=', 'entry.update(train_images=rows[0]["train_images"], parameters=')
+start = get(15).index('print(f"\\nBackbone đề xuất')
+end = get(15).index('lookup = {(r["model"]')
+put(15, get(15)[:start] + """if STAGE == "ablation":
+    base_f1 = next(e for e in summary if e["model"] == "core")["val_macro_f1_pct"]
+    print("\\nΔ val macro-F1 so với core (nhiễu 1 seed cỡ ±1 điểm, chênh nhỏ hơn thế chưa kết luận được):")
+    for e in summary:
+        print(f"  {e['model']:<10} {e['val_macro_f1_pct'] - base_f1:+.2f} pp")
+else:
+    print(f"\\nBackbone đề xuất (theo validation): {chosen['model']}")
+
+""" + get(15)[end:])
+
+# Biểu đồ
+sub(16, 'for split, color in (("train", "tab:blue"), ("val", "tab:orange")):',
+    'for split, color in (("train", "tab:blue"), ("val", "tab:orange"), ("test", "tab:green")):')
+put(16, get(16) + """
+# Tổng quan train / val / test tại epoch được chọn
+fig, axes = plt.subplots(1, 2, figsize=(15, 5))
+for ax, metric in zip(axes, ("accuracy", "macro_f1")):
+    for k, split in enumerate(("train", "val", "test")):
+        key = f"{split}_{metric}"
+        values = [e[f"{key}_pct"] for e in summary]
+        bars = ax.bar(np.arange(len(summary)) + (k - 1) * 0.27, values, 0.27,
+                      yerr=[e[f"{key}_std"] for e in summary], capsize=3, label=split)
+        ax.bar_label(bars, fmt="%.1f", fontsize=7, padding=2)
+    ax.set_xticks(range(len(summary)), [f"{e['model']}\\n{e['train_images']} ảnh train" for e in summary])
+    ax.set(title=f"Train / val / test · {metric}", ylabel="%", ylim=(0, 108))
+    ax.legend(loc="lower right")
+fig.tight_layout()
+fig.savefig(out / "overview.png", dpi=140)
+plt.show()
+plt.close(fig)
+""")
+
+sub(12, 'logits, targets = predict(base, data["test"])\n    infer_seconds = time.perf_counter() - infer_started\n',
+    'logits, targets = predict(base, data["test"])\n    infer_seconds = time.perf_counter() - infer_started\n'
+    '    _, val_confusion = metrics(*predict(base, data["val"]))\n'
+    '    val_f1 = 2 * val_confusion.diag() / (val_confusion.sum(0) + val_confusion.sum(1)).clamp_min(1)\n')
+sub(12, '    row.update(parameters=sum(',
+    '    row.update({f"val_f1_{c}": val_f1[class_index[c]].item() for c in ("clothing", "newspaper")})\n'
+    '    row.update(parameters=sum(')
+
+# ---- Benchmark: mỗi version chạy một model ----
+sub(1, 'MODELS = ("resnet18", "resnet34", "resnet50")',
+    '# >>> Mỗi version chỉ sửa dòng này: "resnet18" | "resnet34" | "resnet50"\n'
+    'MODELS = tuple(os.environ.get("WASTE30_MODELS", "resnet18").split(","))')
+sub(1, 'os.environ.get("WASTE30_STAGE", "ablation")', 'os.environ.get("WASTE30_STAGE", "benchmark")')
+sub(1, 'else "-" + ("+".join(TRAIN_EXTRAS) or "core"))',
+    'else "-" + ("+".join(TRAIN_EXTRAS) or "core") + "-" + "+".join(MODELS))')
+sub(15, 'write_csv(out / "comparisons.csv", comparisons)',
+    'if comparisons:   # một model thì không có cặp nào; dùng merge_benchmark.py để so giữa các version\n'
+    '    write_csv(out / "comparisons.csv", comparisons)')
+
+# ---- Ngân sách train chốt: 80 epoch (warmup 5, giữ như gốc) + early stop ----
+# Run 80 epoch trước đây chờ best mới lâu nhất 10 epoch, nên patience 20 không đổi kết quả cũ.
+sub(1, "WARMUP_EPOCHS = 5", "WARMUP_EPOCHS = 5\nPATIENCE = 20   # dừng nếu val macro-F1 không lập best mới sau ngần này epoch")
+sub(12, '"epoch": epoch}, checkpoint)\n',
+    '"epoch": epoch}, checkpoint)\n'
+    '        if epoch - best[1] >= PATIENCE:\n'
+    '            print(f"Early stop ở epoch {epoch}; best epoch {best[1]}", flush=True)\n'
+    '            break\n')
 
 nb["metadata"]["kaggle"]["isInternetEnabled"] = False
 json.dump(nb, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

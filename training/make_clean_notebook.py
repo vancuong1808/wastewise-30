@@ -375,6 +375,178 @@ sub(12, '"epoch": epoch}, checkpoint)\n',
     '            print(f"Early stop ở epoch {epoch}; best epoch {best[1]}", flush=True)\n'
     '            break\n')
 
+# ---- Thử nghiệm hai pha: pha 1 ngắn (tùy chọn SAM) -> best EMA -> LR finder -> one-cycle ----
+sub(1, 'TRAIN_SEEDS = (42, 123, 777)\n',
+    'TRAIN_SEEDS = tuple(int(s) for s in os.environ.get("WASTE30_SEEDS", "42,123,777").split(","))\n')
+sub(1, 'SMOKE = os.environ.get("WASTE30_SMOKE") == "1"',
+    '# >>> "cosine" = baseline một chu kỳ EPOCHS; "two_phase" = PHASE1 cosine rồi PHASE2 one-cycle từ best EMA\n'
+    'SCHEDULE = os.environ.get("WASTE30_SCHEDULE", "cosine")\n'
+    'SAM = os.environ.get("WASTE30_SAM", "0") == "1"   # two_phase: cả pha 1; cosine: SAM_LAST_EPOCHS cuối\n'
+    'SAM_LAST_EPOCHS = 20\n'
+    'MIX = os.environ.get("WASTE30_MIX", "0") == "1"   # mỗi batch: Mixup hoặc CutMix (50/50)\n'
+    'MIXUP_ALPHA, CUTMIX_ALPHA = 0.2, 1.0\n'
+    'SAM_RHO = 0.05\n'
+    'PHASE1_EPOCHS, PHASE2_EPOCHS = 20, 60              # tổng bằng EPOCHS của baseline\n'
+    'ONE_CYCLE_UP = 0.3                                  # phần pha 2 dành cho đoạn tăng LR\n'
+    'LR_FIND_EPOCHS, LR_FIND_MIN, LR_FIND_MAX = 2, 1e-6, 1e-2\n'
+    'SMOKE = os.environ.get("WASTE30_SMOKE") == "1"')
+sub(1, '+ ("-smoke" if SMOKE else "")',
+    '+ ("" if SCHEDULE == "cosine" else "-twophase") + ("-sam" if SAM else "") + ("-mix" if MIX else "")'
+    ' + ("-smoke" if SMOKE else "")')
+
+sub(12, '@torch.inference_mode()\ndef predict(model, loader):', """def one_cycle(total_steps):
+    up = max(1, round(ONE_CYCLE_UP * total_steps))
+
+    def factor(step):
+        if step < up:                                        # max/10 -> max
+            return 0.1 + 0.9 * 0.5 * (1 - math.cos(math.pi * step / up))
+        progress = min(1.0, (step - up) / max(1, total_steps - up))
+        return 1e-3 + (1 - 1e-3) * 0.5 * (1 + math.cos(math.pi * progress))   # max -> ~0
+    return factor
+
+
+def mix_batch(x, y):
+    # Trả về ảnh đã trộn, nhãn thứ hai và tỉ lệ lam của nhãn thứ nhất
+    other = torch.randperm(len(y), device=y.device)
+    if random.random() < 0.5:
+        lam = float(np.random.beta(MIXUP_ALPHA, MIXUP_ALPHA))
+        return lam * x + (1 - lam) * x[other], y[other], lam
+    lam = float(np.random.beta(CUTMIX_ALPHA, CUTMIX_ALPHA))
+    height, width = x.shape[-2:]
+    h, w = int(height * math.sqrt(1 - lam)), int(width * math.sqrt(1 - lam))
+    cy, cx = random.randrange(height), random.randrange(width)
+    top, bottom = max(0, cy - h // 2), min(height, cy + h // 2)
+    left, right = max(0, cx - w // 2), min(width, cx + w // 2)
+    mixed = x.clone()
+    mixed[..., top:bottom, left:right] = x[other][..., top:bottom, left:right]
+    return mixed, y[other], 1 - (bottom - top) * (right - left) / (height * width)
+
+
+def sam_second_pass(model, base, x, compute_loss, scaler):
+    # Vào: grad (đã scale) tại w. Ra: grad tại w + eps, w được trả lại. Hệ số scale triệt tiêu trong eps.
+    params = [p for p in base.parameters() if p.grad is not None]
+    norm = torch.linalg.vector_norm(torch.stack([torch.linalg.vector_norm(p.grad) for p in params]))
+    if not torch.isfinite(norm):
+        return                                               # giữ grad inf để scaler bỏ qua bước này
+    with torch.no_grad():
+        eps = [p.grad * (SAM_RHO / (norm + 1e-12)) for p in params]
+        torch._foreach_add_(params, eps)
+    base.zero_grad(set_to_none=True)
+    norms = [m for m in base.modules() if isinstance(m, nn.BatchNorm2d)]
+    momenta = [m.momentum for m in norms]
+    for m in norms:
+        m.momentum = 0.0                                     # lượt thứ hai không cập nhật thống kê BN
+    with torch.autocast(device.type, dtype=torch.float16, enabled=cuda):
+        loss = compute_loss(model(x))
+    scaler.scale(loss).backward()
+    for m, momentum in zip(norms, momenta):
+        m.momentum = momentum
+    with torch.no_grad():
+        torch._foreach_sub_(params, eps)
+
+
+def lr_find(base, loader, criterion):
+    # LR range test trên bản sao: tăng LR theo cấp số nhân, lấy LR ở loss thấp nhất rồi chia 10.
+    probe = copy.deepcopy(base).train()
+    runner = nn.DataParallel(probe) if n_gpus > 1 else probe
+    optimizer = torch.optim.AdamW(param_groups(probe), lr=LR_FIND_MIN)
+    scaler = torch.amp.GradScaler(device.type, enabled=cuda)
+    total = LR_FIND_EPOCHS * len(loader)
+    rows, smooth, best_loss, best_lr, step = [], 0.0, float("inf"), LR_FIND_MIN, 0
+    while step < total:
+        for x, y in loader:
+            lr = LR_FIND_MIN * (LR_FIND_MAX / LR_FIND_MIN) ** (step / max(1, total - 1))
+            for group in optimizer.param_groups:
+                group["lr"] = lr
+            x = x.to(device, non_blocking=True).contiguous(memory_format=torch.channels_last)
+            y = y.to(device, non_blocking=True)
+            with torch.autocast(device.type, dtype=torch.float16, enabled=cuda):
+                loss = criterion(runner(x), y)
+            optimizer.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+            step += 1
+            smooth = 0.9 * smooth + 0.1 * loss.item()
+            corrected = smooth / (1 - 0.9 ** step)
+            rows.append(dict(step=step, lr=lr, loss=loss.item(), smoothed=corrected))
+            if step > 10 and corrected < best_loss:
+                best_loss, best_lr = corrected, lr
+            if not math.isfinite(corrected) or (step > 10 and corrected > 4 * best_loss) or step >= total:
+                step = total
+                break
+    return min(3e-3, max(1e-4, best_lr / 10)), rows
+
+
+@torch.inference_mode()
+def predict(model, loader):""")
+
+sub(12, """    ema = EMA(base, EMA_DECAY)
+    epochs = 1 if SMOKE else EPOCHS
+    steps = len(data["train"])
+    optimizer = torch.optim.AdamW(param_groups(base), lr=LEARNING_RATE)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(
+        optimizer, warmup_cosine(epochs * steps, max(1, (0 if SMOKE else WARMUP_EPOCHS) * steps)))
+""", """    ema = EMA(base, EMA_DECAY)
+    two_phase = SCHEDULE == "two_phase"
+    lengths = (PHASE1_EPOCHS, PHASE2_EPOCHS) if two_phase else (EPOCHS,)
+    if SMOKE:
+        lengths = (1,) * len(lengths)
+    epochs = sum(lengths)
+    steps = len(data["train"])
+    optimizer = torch.optim.AdamW(param_groups(base), lr=LEARNING_RATE)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(
+        optimizer, warmup_cosine(lengths[0] * steps, max(1, (0 if SMOKE else WARMUP_EPOCHS) * steps)))
+    phase, max_lr = 1, LEARNING_RATE
+""")
+
+sub(12, """    for epoch in range(1, epochs + 1):
+        epoch_started""", """    for epoch in range(1, epochs + 1):
+        if two_phase and epoch == lengths[0] + 1:
+            # Pha 2: nạp best EMA của pha 1, dò LR, optimizer và EMA mới, one-cycle
+            base.load_state_dict(torch.load(checkpoint, map_location=device, weights_only=True)["state_dict"])
+            max_lr, found = lr_find(base, data["train"], criterion)
+            write_csv(out / f"lrfinder-{name}-seed{seed}.csv", found)
+            print(f"Pha 2: nạp best epoch {best[1]} (val_f1={best[0]:.4f}); max_lr={max_lr:.2e}", flush=True)
+            ema = EMA(base, EMA_DECAY)
+            optimizer = torch.optim.AdamW(param_groups(base), lr=max_lr)
+            scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, one_cycle(lengths[1] * steps))
+            scaler = torch.amp.GradScaler(device.type, enabled=cuda)
+            phase = 2
+        use_sam = SAM and (phase == 1 if two_phase else SMOKE or epoch > epochs - SAM_LAST_EPOCHS)
+        epoch_started""")
+
+sub(12, """            scaler.step(optimizer)
+            scaler.update()
+            scheduler.step()""", """            if use_sam:
+                sam_second_pass(model, base, x, compute_loss, scaler)
+            scaler.step(optimizer)
+            scaler.update()
+            scheduler.step()""")
+sub(12, """            with torch.autocast(device.type, dtype=torch.float16, enabled=cuda):
+                loss = criterion(model(x), y)
+            optimizer.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            if use_sam:""", """            if MIX:
+                x, y_other, lam = mix_batch(x, y)
+
+            def compute_loss(logits):
+                if not MIX:
+                    return criterion(logits, y)
+                return lam * criterion(logits, y) + (1 - lam) * criterion(logits, y_other)
+
+            with torch.autocast(device.type, dtype=torch.float16, enabled=cuda):
+                loss = compute_loss(model(x))
+            optimizer.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            if use_sam:""")
+sub(12, 'model=name, seed=seed, epoch=epoch, lr=', 'model=name, seed=seed, epoch=epoch, phase=phase, lr=')
+sub(12, 'if epoch - best[1] >= PATIENCE:', 'if not (two_phase or SAM or MIX) and epoch - best[1] >= PATIENCE:')
+sub(13, 'epochs=1 if SMOKE else EPOCHS,',
+    'epochs=1 if SMOKE else EPOCHS, schedule=SCHEDULE, sam=SAM, sam_rho=SAM_RHO, sam_last_epochs=SAM_LAST_EPOCHS,\n'
+    '    mix=MIX, mixup_alpha=MIXUP_ALPHA, cutmix_alpha=CUTMIX_ALPHA,\n'
+    '    phase_epochs=(PHASE1_EPOCHS, PHASE2_EPOCHS), one_cycle_up=ONE_CYCLE_UP,')
+
 nb["metadata"]["kaggle"]["isInternetEnabled"] = False
 json.dump(nb, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok")

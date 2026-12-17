@@ -15,7 +15,7 @@ All numbers are percentages unless noted. Raw files are in [`results/`](../resul
 | Augmentation | RandomResizedCrop 224, horizontal flip, TrivialAugmentWide, RandomErasing 0.15 |
 | Other | EMA, AMP, no pretrained weights |
 | Selection | best validation macro-F1; test is for reporting only |
-| Budget | 80 epochs, early stop with patience 20 |
+| Budget | ResNet-50 baseline: 100 epochs (provisional, see below). Three-model comparison: 80 epochs, early stop with patience 20 |
 
 Early stopping was added after the runs below. The longest wait for a new best in those nine runs was 10 epochs, so patience 20 would not have changed them.
 
@@ -41,7 +41,38 @@ McNemar p-values on test (seeds 42 / 123 / 777):
 | ResNet-18 vs ResNet-50 | 0.16 / 0.0003 / 0.0013 |
 | ResNet-34 vs ResNet-50 | 0.11 / 0.021 / 0.006 |
 
-**The baseline to beat is ResNet-50.** Proposed rule for calling a change an improvement: about +2 points of macro-F1 and a win on all three seeds, chosen on validation.
+ResNet-50 was picked from this comparison on validation macro-F1, and all later experiments use ResNet-50 only. ResNet-18 and ResNet-34 were not run at 100 epochs or with the training variants below. Rule for calling a change an improvement: about +2 points of macro-F1 and a win on every seed, chosen on validation.
+
+## Baseline: ResNet-50, 100 epochs (provisional: 2 of 3 seeds)
+
+Same recipe as above with a 100-epoch cosine schedule (5-epoch warmup), no Mixup/CutMix, no SAM, no early stop. Seed 777 is pending because the weekly Kaggle GPU quota ran out, so the figures below are for seeds 42 and 123 only.
+
+| ResNet-50 | Seed | Val macro-F1 | Test accuracy | Test macro-F1 | Train accuracy | Best epoch |
+|---|---|---:|---:|---:|---:|---:|
+| 80 epochs | 42 | 73.0 | 72.6 | 71.0 | 96.2 | 61 |
+| 80 epochs | 123 | 72.5 | 73.3 | 71.9 | 98.0 | 80 |
+| **100 epochs** | 42 | **75.3** | **75.3** | **73.7** | 98.8 | 73 |
+| **100 epochs** | 123 | **74.4** | **75.0** | **73.2** | 98.8 | 79 |
+
+On the same two seeds, 20 more epochs add about +2.1 val macro-F1 and +2.0 test macro-F1. This is the baseline to beat once seed 777 is in. Learning curves for train, val and test: `results/upgrade-resnet50/cosine100-seed42-123/learning-curves.png`.
+
+## Training variants tried on ResNet-50 (no improvement)
+
+All use the same data, split and recipe, and select the best epoch on validation.
+
+| Variant | Seeds | Val macro-F1 | Test accuracy | Test macro-F1 |
+|---|---|---|---:|---:|
+| Mixup/CutMix (50/50) + SAM in the last 20 epochs, 100 epochs | 42 / 123 / 777 | 73.4 / 74.1 / 73.0 | 74.9 / 74.2 / 74.8 | 73.4 / 72.3 / 73.1 |
+| Cosine 100 epochs, the baseline above | 42 / 123 | 75.3 / 74.4 | 75.3 / 75.0 | 73.7 / 73.2 |
+| Two phases, peak lr 3e-4 | 42 / 123 / 777 | 67.1 / 68.0 / 66.4 | 67.6 / 68.5 / 68.2 | 66.5 / 66.7 / 66.8 |
+| Two phases, lr from a range test (1e-4) | 42 | 60.6 | 60.7 | 58.6 |
+| Mixup/CutMix + SAM, 80 epochs | 42 | 71.5 | 72.6 | 70.5 |
+
+- **Mixup/CutMix + SAM.** Against the 100-epoch baseline on the same two seeds it is lower by 1.1 val macro-F1 and 0.6 test macro-F1. The gain over the 80-epoch baseline came from the extra epochs, not from the method. It does lower train accuracy (96 vs 99), but not the test result.
+- **Two phases.** 20 epochs with warmup, SAM and EMA, then load the best EMA weights and train 60 epochs with a one-cycle schedule. The first phase ends at about 48 val macro-F1, so the second phase is close to training from scratch at a lower peak lr. It is 5 to 6 points below the baseline on all three seeds. Only peak lr 3e-4 (and the 1e-4 chosen by the range test) was tried.
+- Two kernels were killed by Kaggle after about 5 hours (`Kernel died`, no Python error). Their unfinished seed-777 checkpoints are not used. The seed-777 results come from separate reruns.
+
+Loss flatness of the three 80-epoch ResNet-50 checkpoints (`training/probe_flatness.py`, five filter-normalised random directions, val loss at α = 0 / 0.1 / 0.25 / 0.5 / 1.0): seed 42 0.90 / 1.06 / 1.57 / 2.96 / 6.04, seed 123 0.90 / 1.26 / 2.06 / 3.56 / 7.97, seed 777 0.90 / 1.10 / 1.70 / 3.03 / 6.44. Seed 123 is sharpest and still scores as well as the others, so with three points sharpness does not predict the result. BatchNorm statistics are not recomputed, so the numbers compare checkpoints under the same probe only. Not run on the new checkpoints. Files: `results/flatness-resnet50/`.
 
 ## Reference: 20 epochs (2-epoch warmup)
 
@@ -80,7 +111,7 @@ Not yet checked:
 - A data-fraction curve (train on 25/50/75/100%).
 - A manual look at the images that every run gets wrong, for ambiguous or wrong labels.
 
-Architecture work (ResNet-D, SE/ECA, zero-init residual, DropPath) and recipe work (Mixup/CutMix) should be reported separately, with the same recipe applied to the baseline.
+Architecture work (ResNet-D, SE/ECA, DropPath) should be trained with the 100-epoch recipe above and three seeds, so that the difference comes from the architecture only. Zero-init of the last BatchNorm in each block is already in the baseline.
 
 ## Files
 
@@ -90,6 +121,8 @@ Architecture work (ResNet-D, SE/ECA, zero-init residual, DropPath) and recipe wo
 | `results/benchmark-80ep/merged/` | three-model tables and charts |
 | `results/benchmark-20ep/` | the same for the 20-epoch runs |
 | `results/ablation-80ep/` | data ablation |
+| `results/upgrade-resnet50/<run>/` | ResNet-50 100-epoch baseline and the training variants: metrics, histories, predictions, charts, logs |
+| `results/flatness-resnet50/` | loss flatness probe |
 | `results/shared/` | files identical in every run: `split.csv`, data and augmentation previews, near-duplicate report |
 
-The notebooks were pulled from Kaggle without cell outputs; the outputs are the log, CSV and PNG files next to them. Model checkpoints (`.pt`) are not in git.
+The notebooks were pulled from Kaggle without cell outputs; the outputs are the log, CSV and PNG files next to them. Model checkpoints (`.pt`) are not in git. Folders with `twophase-seed42-123` or `mix-sam100-seed42-123` also hold the history of the killed seed-777 run; use the `seed777` folders for that seed.

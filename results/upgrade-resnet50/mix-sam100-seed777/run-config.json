@@ -1,0 +1,114 @@
+{
+  "manifest": "/kaggle/input/datasets/cunity/waste30-clean/manifest.csv",
+  "train_extras": [
+    "external",
+    "stylized",
+    "worn",
+    "restored"
+  ],
+  "class_weighting": "sqrt_inv",
+  "stage": "benchmark",
+  "variants": {
+    "resnet50": [
+      "resnet50",
+      [
+        "external",
+        "stylized",
+        "worn",
+        "restored"
+      ]
+    ]
+  },
+  "classes": [
+    "aerosol_cans",
+    "aluminum_food_cans",
+    "aluminum_soda_cans",
+    "cardboard_boxes",
+    "cardboard_packaging",
+    "clothing",
+    "coffee_grounds",
+    "disposable_plastic_cutlery",
+    "eggshells",
+    "food_waste",
+    "glass_beverage_bottles",
+    "glass_cosmetic_containers",
+    "glass_food_jars",
+    "magazines",
+    "newspaper",
+    "office_paper",
+    "paper_cups",
+    "plastic_cup_lids",
+    "plastic_detergent_bottles",
+    "plastic_food_containers",
+    "plastic_shopping_bags",
+    "plastic_soda_bottles",
+    "plastic_straws",
+    "plastic_trash_bags",
+    "plastic_water_bottles",
+    "shoes",
+    "steel_food_cans",
+    "styrofoam_cups",
+    "styrofoam_food_containers",
+    "tea_bags"
+  ],
+  "split_seed": 42,
+  "split_ratios": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "split_fingerprint": "66e614e382c1",
+  "split_sizes": {
+    "train": 8071,
+    "val": 1193,
+    "test": 1181
+  },
+  "excluded": {
+    "exact_dup_same_label": 0
+  },
+  "near_dup_bits": 3,
+  "near_dup_pairs": 654,
+  "models": [
+    "resnet50"
+  ],
+  "train_seeds": [
+    777
+  ],
+  "epochs": 100,
+  "schedule": "cosine",
+  "sam": true,
+  "sam_rho": 0.05,
+  "sam_last_epochs": 20,
+  "mix": true,
+  "mixup_alpha": 0.2,
+  "cutmix_alpha": 1.0,
+  "phase_epochs": [
+    20,
+    60
+  ],
+  "one_cycle_up": 0.3,
+  "warmup_epochs": 5,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "weight_decay": 0.05,
+  "label_smoothing": 0.1,
+  "ema_decay": 0.998,
+  "crop_size": 224,
+  "crop_scale": [
+    0.6,
+    1.0
+  ],
+  "random_erasing": 0.15,
+  "mean": [
+    0.45779685264663805,
+    0.45779685264663805,
+    0.45779685264663805
+  ],
+  "std": [
+    0.49821571066503956,
+    0.49821571066503956,
+    0.49821571066503956
+  ],
+  "gpus": 2,
+  "smoke": false
+}

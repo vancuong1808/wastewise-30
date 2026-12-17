@@ -25,7 +25,7 @@ The final dataset is on Kaggle as `cunity/waste30-clean` (private). Inside it:
 
 ## Baseline results
 
-Hand-written ResNets trained from scratch, 80 epochs, mean of 3 seeds:
+Hand-written ResNets trained from scratch, 80 epochs, mean of 3 seeds. ResNet-50 was chosen from this comparison and is the only model used afterwards:
 
 | Model | Val macro-F1 | Test accuracy | Test macro-F1 |
 |---|---:|---:|---:|
@@ -33,7 +33,9 @@ Hand-written ResNets trained from scratch, 80 epochs, mean of 3 seeds:
 | ResNet-34 | 69.9 | 71.0 | 69.5 |
 | **ResNet-50** | **73.0** | **73.3** | **71.9** |
 
-Protocol, ablation and analysis: [`docs/results.md`](docs/results.md).
+Baseline for the improved model: **ResNet-50, 100-epoch cosine** (val macro-F1 75.3 / 74.4, test macro-F1 73.7 / 73.2 on seeds 42 / 123; seed 777 pending, so provisional). Mixup/CutMix + SAM and a two-phase schedule were tried on ResNet-50 and did not beat it.
+
+Protocol, ablation, training variants and analysis: [`docs/results.md`](docs/results.md).
 
 ![train val test](results/benchmark-80ep/merged/overview.png)
 
@@ -89,7 +91,7 @@ cd training
 python make_clean_notebook.py waste30-resnet-baselines.ipynb waste30-clean-resnet.ipynb
 ```
 
-Run the notebook on Kaggle (T4) with the `cunity/waste30-clean` dataset attached. One run trains one model on three seeds; set it in the `MODELS` line. Put the downloaded `resnet18/`, `resnet34/`, `resnet50/` output folders in one directory, then:
+Run the notebook on Kaggle (T4) with the `cunity/waste30-clean` dataset attached. One run trains one model on three seeds; set it in the `MODELS` line. The generator defaults to 80 epochs; the 100-epoch baseline sets `EPOCHS = 100` and `PATIENCE = 100`. `WASTE30_SCHEDULE`, `WASTE30_SAM` and `WASTE30_MIX` switch on the variants that did not help. Put the downloaded `resnet18/`, `resnet34/`, `resnet50/` output folders in one directory, then:
 
 ```
 python training/merge_benchmark.py <directory>

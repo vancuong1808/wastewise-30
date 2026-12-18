@@ -33,9 +33,9 @@ Hand-written ResNets trained from scratch, 80 epochs, mean of 3 seeds. ResNet-50
 | ResNet-34 | 69.9 | 71.0 | 69.5 |
 | **ResNet-50** | **73.0** | **73.3** | **71.9** |
 
-Baseline for the improved model: **ResNet-50, 100-epoch cosine** (val macro-F1 75.3 / 74.4, test macro-F1 73.7 / 73.2 on seeds 42 / 123; seed 777 pending, so provisional). Mixup/CutMix + SAM and a two-phase schedule were tried on ResNet-50 and did not beat it.
+Baseline for the improved model: **ResNet-50, 100-epoch cosine** (3 seeds: val macro-F1 75.3 / 74.4 / 75.1, test macro-F1 73.7 / 73.2 / 73.4, mean 73.41 ± 0.23). Mixup/CutMix + SAM and a two-phase schedule were tried on ResNet-50 and did not beat it.
 
-Protocol, ablation, training variants and analysis: [`docs/results.md`](docs/results.md).
+Protocol, ablation, training variants and analysis: [`docs/results.md`](docs/results.md). New to the project: start with [`docs/project-guide.md`](docs/project-guide.md); current status: [`docs/progress.md`](docs/progress.md).
 
 ![train val test](results/benchmark-80ep/merged/overview.png)
 

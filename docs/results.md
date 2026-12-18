@@ -43,9 +43,9 @@ McNemar p-values on test (seeds 42 / 123 / 777):
 
 ResNet-50 was picked from this comparison on validation macro-F1, and all later experiments use ResNet-50 only. ResNet-18 and ResNet-34 were not run at 100 epochs or with the training variants below. Rule for calling a change an improvement: about +2 points of macro-F1 and a win on every seed, chosen on validation.
 
-## Baseline: ResNet-50, 100 epochs (provisional: 2 of 3 seeds)
+## Baseline: ResNet-50, 100 epochs (3 seeds)
 
-Same recipe as above with a 100-epoch cosine schedule (5-epoch warmup), no Mixup/CutMix, no SAM, no early stop. Seed 777 is pending because the weekly Kaggle GPU quota ran out, so the figures below are for seeds 42 and 123 only.
+Same recipe as above with a 100-epoch cosine schedule (5-epoch warmup), no Mixup/CutMix, no SAM, no early stop. Seeds 42, 123 and 777, same split fingerprint and recipe.
 
 | ResNet-50 | Seed | Val macro-F1 | Test accuracy | Test macro-F1 | Train accuracy | Best epoch |
 |---|---|---:|---:|---:|---:|---:|
@@ -53,8 +53,9 @@ Same recipe as above with a 100-epoch cosine schedule (5-epoch warmup), no Mixup
 | 80 epochs | 123 | 72.5 | 73.3 | 71.9 | 98.0 | 80 |
 | **100 epochs** | 42 | **75.3** | **75.3** | **73.7** | 98.8 | 73 |
 | **100 epochs** | 123 | **74.4** | **75.0** | **73.2** | 98.8 | 79 |
+| **100 epochs** | 777 | **75.1** | **74.9** | **73.4** | 98.8 | 77 |
 
-On the same two seeds, 20 more epochs add about +2.1 val macro-F1 and +2.0 test macro-F1. This is the baseline to beat once seed 777 is in. Learning curves for train, val and test: `results/upgrade-resnet50/cosine100-seed42-123/learning-curves.png`.
+On the same two seeds, 20 more epochs add about +2.1 val macro-F1 and +2.0 test macro-F1. The 100-epoch mean over three seeds is 74.9 val macro-F1, 75.1 test accuracy and **73.41 ± 0.23 test macro-F1**. This is the baseline to beat. Learning curves for train, val and test: `results/upgrade-resnet50/cosine100-seed42-123/learning-curves.png`.
 
 ## Training variants tried on ResNet-50 (no improvement)
 

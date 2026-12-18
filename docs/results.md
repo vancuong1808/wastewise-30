@@ -70,7 +70,18 @@ All use the same data, split and recipe, and select the best epoch on validation
 | Mixup/CutMix + SAM, 80 epochs | 42 | 71.5 | 72.6 | 70.5 |
 
 - **Mixup/CutMix + SAM.** Against the 100-epoch baseline on the same two seeds it is lower by 1.1 val macro-F1 and 0.6 test macro-F1. The gain over the 80-epoch baseline came from the extra epochs, not from the method. It does lower train accuracy (96 vs 99), but not the test result.
-- **Two phases.** 20 epochs with warmup, SAM and EMA, then load the best EMA weights and train 60 epochs with a one-cycle schedule. The first phase ends at about 48 val macro-F1, so the second phase is close to training from scratch at a lower peak lr. It is 5 to 6 points below the baseline on all three seeds. Only peak lr 3e-4 (and the 1e-4 chosen by the range test) was tried.
+- **Two phases.** Exactly how the run goes (80 epochs in total, ResNet-50, data `full`):
+  1. **Phase 1, epochs 1-20.** AdamW lr 1e-3 with 5-epoch warmup and cosine decay to 0 at epoch 20, SAM (rho 0.05) on every step, EMA 0.998, same augmentation and loss as the baseline.
+  2. **Checkpoint taken.** The saved checkpoint is the EMA model with the best val macro-F1. In every run that is **epoch 20**, the last epoch of phase 1, because val macro-F1 was still rising at every epoch (the model had not converged).
+  3. **Phase 2, epochs 21-80 (60 epochs).** Load those epoch-20 EMA weights, create a new AdamW, a new EMA (starting from the loaded weights) and a new grad scaler (the optimiser state of phase 1 is not stored in checkpoints), no SAM. One-cycle lr: 3.2e-5 at epoch 21, rising to the peak **3e-4 at epoch 38** (30% of the phase), then cosine decay to 3e-7 at epoch 80. The final checkpoint is the best val macro-F1 over all 80 epochs.
+
+| Seed | Phase-1 best epoch | Phase-1 val F1 (loaded) | Phase-1 train acc | Val F1 at epoch 21 | Best epoch overall | Final val F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 20 | 47.6 | 58.6 | 48.5 | 78 | 67.1 |
+| 123 | 20 | 48.6 | 57.3 | 48.3 | 76 | 68.0 |
+| 777 | 20 | 48.0 | 56.8 | 48.7 | 76 | 66.4 |
+
+  The first phase ends at about 48 val macro-F1, so the second phase is close to training from scratch at a lower peak lr (3e-4 against 1e-3), and val macro-F1 is still rising at epoch 80. It is 7 to 8 points below the baseline on val and 6 to 7 on test macro-F1 for all three seeds. Only two peak lrs were tried: 3e-4 (fixed) and 1e-4 (the first attempt, seed 42 only: a 2-epoch lr range test from 1e-6 to 1e-2 on the loaded model picked 1e-4, the lowest value allowed; same phase 1, best epoch 20 at 47.4, final 60.6 at epoch 71).
 - Two kernels were killed by Kaggle after about 5 hours (`Kernel died`, no Python error). Their unfinished seed-777 checkpoints are not used. The seed-777 results come from separate reruns.
 
 Loss flatness of the three 80-epoch ResNet-50 checkpoints (`training/probe_flatness.py`, five filter-normalised random directions, val loss at α = 0 / 0.1 / 0.25 / 0.5 / 1.0): seed 42 0.90 / 1.06 / 1.57 / 2.96 / 6.04, seed 123 0.90 / 1.26 / 2.06 / 3.56 / 7.97, seed 777 0.90 / 1.10 / 1.70 / 3.03 / 6.44. Seed 123 is sharpest and still scores as well as the others, so with three points sharpness does not predict the result. BatchNorm statistics are not recomputed, so the numbers compare checkpoints under the same probe only. Not run on the new checkpoints. Files: `results/flatness-resnet50/`.

@@ -2,6 +2,8 @@
 
 All numbers are percentages unless noted. Raw files are in [`results/`](../results/).
 
+> **Main baseline for every comparison: ResNet-50, cosine 100 epochs, warmup 5, no Mixup/CutMix, no SAM, no early stop, data `full`, seeds 42 / 123 / 777: val macro-F1 74.9, test accuracy 75.1, test macro-F1 73.41 ± 0.23** (see the section "Baseline: ResNet-50, 100 epochs"). The 80-epoch tables are the model-selection step and a reference only; a change counts as an improvement only against this baseline, with the same recipe and seeds.
+
 ## Protocol
 
 | Item | Value |

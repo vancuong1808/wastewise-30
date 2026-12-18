@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-18. Giải thích nền tảng cho người mới: [`project-guide.md`](project-guide.md). Số liệu chi tiết: [`results.md`](results.md).
 
+## Baseline chính để so sánh
+
+**ResNet-50, cosine 100 epoch, 3 seed (42 / 123 / 777), data `full`, không Mixup/CutMix, không SAM, không early stop: val macro-F1 ~74,9; test accuracy ~75,1; test macro-F1 73,41 ± 0,23.** Mọi cải tiến chỉ được gọi là cải tiến khi hơn baseline này (khoảng +2 điểm val macro-F1 và thắng cả 3 seed, cùng công thức và cùng seed). Kết quả 80 epoch chỉ dùng để chọn mô hình và làm tham chiếu.
+
 ## Trạng thái hiện tại
 
 | Hạng mục | Trạng thái |

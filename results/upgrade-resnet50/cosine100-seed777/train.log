@@ -1,0 +1,197 @@
+ENVIRONMENT {"python": "3.13.18", "torch": "2.14.1+cu130", "torchvision": "0.29.1+cu130", "cuda": "13.0", "cudnn": 92900, "gpus": ["Tesla T4"], "numpy": "2.4.6", "pillow": "13.0.0", "scipy": "1.16.3", "matplotlib": "3.10.0"}
+Device: cuda | GPUs: 1 | CPUs: 2 | Output: /content/waste30-runs/cosine100-seed777
+Manifest: /content/waste30-clean/manifest.csv | alistairking gốc: không cần (bản đầy đủ)
+30 lớp | 10448 ảnh | chỉ-train: {'stylized': 153, 'restored': 32, 'worn': 181, 'external': 2116}
+Đọc xong 10448 ảnh trong 30s | RAM ảnh: 1.91 GB
+Kích thước gốc: {(256, 256): 10448}
+Chế độ màu: {'RGB': 10448}
+
+class                           default real_world   external   stylized       worn   restored   tổng
+aerosol_cans                        140        134         82          1          0          0    357
+aluminum_food_cans                   97         63         84          4          0          0    248
+aluminum_soda_cans                  170        168         60          0          0          0    398
+cardboard_boxes                      97        110        118          7          0          0    332
+cardboard_packaging                  77        115        133         10          0          0    335
+clothing                             62         23        265          2        181         32    565
+coffee_grounds                      135        132         28          0          0          0    295
+disposable_plastic_cutlery          160        157         12          0          0          0    329
+eggshells                           155        149         31          2          0          0    337
+food_waste                          119        123        106          6          0          0    354
+glass_beverage_bottles              146        160         25          3          0          0    334
+glass_cosmetic_containers           156        133         29          3          0          0    321
+glass_food_jars                     164        154          8          0          0          0    326
+magazines                           168        178         24         16          0          0    386
+newspaper                           149         78        146         67          0          0    440
+office_paper                        118         54        163         11          0          0    346
+paper_cups                          135        155         88          3          0          0    381
+plastic_cup_lids                    140        151         46          0          0          0    337
+plastic_detergent_bottles           163        146         58          6          0          0    373
+plastic_food_containers             135        129        136          1          0          0    401
+plastic_shopping_bags               125        146         47          1          0          0    319
+plastic_soda_bottles                121         92         57          5          0          0    275
+plastic_straws                      154        141         20          0          0          0    315
+plastic_trash_bags                  111        144         54          0          0          0    309
+plastic_water_bottles               159        163         53          1          0          0    376
+shoes                               245        180         47          0          0          0    472
+steel_food_cans                      81         86         77          2          0          0    246
+styrofoam_cups                      125        131         36          1          0          0    293
+styrofoam_food_containers           110        142         72          0          0          0    324
+tea_bags                            158        154         11          1          0          0    324
+Cặp gần trùng: 654 (khác nhãn: 463, lõi↔chỉ-train: 50)
+Kích thước cụm lõi: {1: 7574, 2: 90, 3: 7, 4: 6, 5: 5, 6: 1, 8: 1, 11: 1, 13: 2, 17: 1, 24: 1, 50: 1} | cụm lớn nhất: 50
+
+split    tổng    default real_world   external   stylized       worn   restored
+train    8071       2855       2737       2115        151        181         32
+val      1193        618        575          0          0          0          0
+test     1181        602        579          0          0          0          0
+Ảnh loại: {'exact_dup_same_label': 0} | ảnh chỉ-train bỏ vì nối tới val/test: {np.str_('stylized'): 2, np.str_('external'): 1}
+Split fingerprint (val/test): 66e614e382c1
+<Figure size 2400x2100 with 120 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmpo77j1ihi.png]
+<Figure size 500x1920 with 16 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmpryl_u171.png]
+Mean: [0.4578 0.4578 0.4578] | Std: [0.4982 0.4982 0.4982]
+resnet50   train   8071 ảnh | mỗi lớp 196–540
+<Figure size 1200x880 with 24 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmp8blumxcg.png]
+resnet50              23.57M tham số
+/usr/local/lib/python3.13/dist-packages/torch/utils/data/dataloader.py:431: UserWarning: This DataLoader will create 4 worker processes in total. Our suggested max number of worker in current system is 2, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+/usr/local/lib/python3.13/dist-packages/torch/utils/data/dataloader.py:437: UserWarning: This DataLoader will create 4 worker processes in total. Our suggested max number of worker in current system is 2, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+resnet50  seed=777 epoch=001 train_acc=0.178 val_acc=0.152 val_f1=0.113 (47s)
+resnet50  seed=777 epoch=002 train_acc=0.262 val_acc=0.242 val_f1=0.184 (37s)
+resnet50  seed=777 epoch=003 train_acc=0.285 val_acc=0.242 val_f1=0.184 (37s)
+resnet50  seed=777 epoch=004 train_acc=0.319 val_acc=0.278 val_f1=0.227 (38s)
+resnet50  seed=777 epoch=005 train_acc=0.301 val_acc=0.275 val_f1=0.222 (39s)
+resnet50  seed=777 epoch=006 train_acc=0.314 val_acc=0.288 val_f1=0.234 (39s)
+resnet50  seed=777 epoch=007 train_acc=0.358 val_acc=0.304 val_f1=0.250 (40s)
+resnet50  seed=777 epoch=008 train_acc=0.367 val_acc=0.321 val_f1=0.272 (38s)
+resnet50  seed=777 epoch=009 train_acc=0.404 val_acc=0.348 val_f1=0.305 (37s)
+resnet50  seed=777 epoch=010 train_acc=0.398 val_acc=0.360 val_f1=0.314 (38s)
+resnet50  seed=777 epoch=011 train_acc=0.424 val_acc=0.386 val_f1=0.349 (37s)
+resnet50  seed=777 epoch=012 train_acc=0.461 val_acc=0.407 val_f1=0.366 (39s)
+resnet50  seed=777 epoch=013 train_acc=0.490 val_acc=0.437 val_f1=0.397 (39s)
+resnet50  seed=777 epoch=014 train_acc=0.511 val_acc=0.442 val_f1=0.402 (38s)
+resnet50  seed=777 epoch=015 train_acc=0.522 val_acc=0.466 val_f1=0.427 (37s)
+resnet50  seed=777 epoch=016 train_acc=0.537 val_acc=0.480 val_f1=0.442 (39s)
+resnet50  seed=777 epoch=017 train_acc=0.555 val_acc=0.488 val_f1=0.449 (37s)
+resnet50  seed=777 epoch=018 train_acc=0.573 val_acc=0.512 val_f1=0.478 (39s)
+resnet50  seed=777 epoch=019 train_acc=0.585 val_acc=0.523 val_f1=0.491 (40s)
+resnet50  seed=777 epoch=020 train_acc=0.607 val_acc=0.541 val_f1=0.514 (39s)
+resnet50  seed=777 epoch=021 train_acc=0.617 val_acc=0.556 val_f1=0.529 (41s)
+resnet50  seed=777 epoch=022 train_acc=0.631 val_acc=0.552 val_f1=0.526 (38s)
+resnet50  seed=777 epoch=023 train_acc=0.660 val_acc=0.584 val_f1=0.555 (38s)
+resnet50  seed=777 epoch=024 train_acc=0.687 val_acc=0.589 val_f1=0.562 (39s)
+resnet50  seed=777 epoch=025 train_acc=0.697 val_acc=0.604 val_f1=0.578 (38s)
+resnet50  seed=777 epoch=026 train_acc=0.720 val_acc=0.609 val_f1=0.582 (40s)
+resnet50  seed=777 epoch=027 train_acc=0.740 val_acc=0.614 val_f1=0.588 (39s)
+resnet50  seed=777 epoch=028 train_acc=0.750 val_acc=0.624 val_f1=0.597 (38s)
+resnet50  seed=777 epoch=029 train_acc=0.754 val_acc=0.631 val_f1=0.605 (39s)
+resnet50  seed=777 epoch=030 train_acc=0.757 val_acc=0.645 val_f1=0.618 (39s)
+resnet50  seed=777 epoch=031 train_acc=0.775 val_acc=0.645 val_f1=0.614 (39s)
+resnet50  seed=777 epoch=032 train_acc=0.787 val_acc=0.652 val_f1=0.623 (41s)
+resnet50  seed=777 epoch=033 train_acc=0.801 val_acc=0.652 val_f1=0.624 (39s)
+resnet50  seed=777 epoch=034 train_acc=0.808 val_acc=0.654 val_f1=0.625 (39s)
+resnet50  seed=777 epoch=035 train_acc=0.818 val_acc=0.662 val_f1=0.632 (38s)
+resnet50  seed=777 epoch=036 train_acc=0.827 val_acc=0.671 val_f1=0.640 (39s)
+resnet50  seed=777 epoch=037 train_acc=0.833 val_acc=0.666 val_f1=0.637 (40s)
+resnet50  seed=777 epoch=038 train_acc=0.849 val_acc=0.676 val_f1=0.647 (38s)
+resnet50  seed=777 epoch=039 train_acc=0.863 val_acc=0.679 val_f1=0.649 (39s)
+resnet50  seed=777 epoch=040 train_acc=0.869 val_acc=0.690 val_f1=0.662 (39s)
+resnet50  seed=777 epoch=041 train_acc=0.878 val_acc=0.691 val_f1=0.664 (39s)
+resnet50  seed=777 epoch=042 train_acc=0.889 val_acc=0.691 val_f1=0.665 (40s)
+resnet50  seed=777 epoch=043 train_acc=0.894 val_acc=0.695 val_f1=0.670 (38s)
+resnet50  seed=777 epoch=044 train_acc=0.901 val_acc=0.702 val_f1=0.677 (38s)
+resnet50  seed=777 epoch=045 train_acc=0.909 val_acc=0.711 val_f1=0.687 (39s)
+resnet50  seed=777 epoch=046 train_acc=0.906 val_acc=0.707 val_f1=0.684 (40s)
+resnet50  seed=777 epoch=047 train_acc=0.913 val_acc=0.706 val_f1=0.680 (39s)
+resnet50  seed=777 epoch=048 train_acc=0.915 val_acc=0.712 val_f1=0.685 (40s)
+resnet50  seed=777 epoch=049 train_acc=0.922 val_acc=0.711 val_f1=0.683 (39s)
+resnet50  seed=777 epoch=050 train_acc=0.925 val_acc=0.712 val_f1=0.683 (38s)
+resnet50  seed=777 epoch=051 train_acc=0.933 val_acc=0.722 val_f1=0.693 (40s)
+resnet50  seed=777 epoch=052 train_acc=0.937 val_acc=0.731 val_f1=0.704 (38s)
+resnet50  seed=777 epoch=053 train_acc=0.941 val_acc=0.732 val_f1=0.707 (40s)
+resnet50  seed=777 epoch=054 train_acc=0.943 val_acc=0.733 val_f1=0.708 (40s)
+resnet50  seed=777 epoch=055 train_acc=0.950 val_acc=0.736 val_f1=0.712 (41s)
+resnet50  seed=777 epoch=056 train_acc=0.951 val_acc=0.744 val_f1=0.722 (43s)
+resnet50  seed=777 epoch=057 train_acc=0.953 val_acc=0.746 val_f1=0.725 (41s)
+resnet50  seed=777 epoch=058 train_acc=0.954 val_acc=0.752 val_f1=0.731 (40s)
+resnet50  seed=777 epoch=059 train_acc=0.958 val_acc=0.755 val_f1=0.734 (39s)
+resnet50  seed=777 epoch=060 train_acc=0.962 val_acc=0.754 val_f1=0.732 (38s)
+resnet50  seed=777 epoch=061 train_acc=0.965 val_acc=0.758 val_f1=0.736 (39s)
+resnet50  seed=777 epoch=062 train_acc=0.968 val_acc=0.755 val_f1=0.733 (39s)
+resnet50  seed=777 epoch=063 train_acc=0.970 val_acc=0.757 val_f1=0.735 (39s)
+resnet50  seed=777 epoch=064 train_acc=0.973 val_acc=0.758 val_f1=0.737 (39s)
+resnet50  seed=777 epoch=065 train_acc=0.974 val_acc=0.755 val_f1=0.734 (39s)
+resnet50  seed=777 epoch=066 train_acc=0.977 val_acc=0.755 val_f1=0.732 (41s)
+resnet50  seed=777 epoch=067 train_acc=0.978 val_acc=0.756 val_f1=0.734 (39s)
+resnet50  seed=777 epoch=068 train_acc=0.980 val_acc=0.757 val_f1=0.734 (38s)
+resnet50  seed=777 epoch=069 train_acc=0.982 val_acc=0.759 val_f1=0.738 (39s)
+resnet50  seed=777 epoch=070 train_acc=0.983 val_acc=0.759 val_f1=0.738 (39s)
+resnet50  seed=777 epoch=071 train_acc=0.986 val_acc=0.764 val_f1=0.745 (39s)
+resnet50  seed=777 epoch=072 train_acc=0.988 val_acc=0.764 val_f1=0.745 (39s)
+resnet50  seed=777 epoch=073 train_acc=0.988 val_acc=0.763 val_f1=0.743 (38s)
+resnet50  seed=777 epoch=074 train_acc=0.988 val_acc=0.767 val_f1=0.749 (39s)
+resnet50  seed=777 epoch=075 train_acc=0.988 val_acc=0.765 val_f1=0.745 (38s)
+resnet50  seed=777 epoch=076 train_acc=0.989 val_acc=0.769 val_f1=0.750 (38s)
+resnet50  seed=777 epoch=077 train_acc=0.988 val_acc=0.769 val_f1=0.751 (40s)
+resnet50  seed=777 epoch=078 train_acc=0.989 val_acc=0.769 val_f1=0.750 (38s)
+resnet50  seed=777 epoch=079 train_acc=0.989 val_acc=0.766 val_f1=0.746 (39s)
+resnet50  seed=777 epoch=080 train_acc=0.990 val_acc=0.766 val_f1=0.747 (39s)
+resnet50  seed=777 epoch=081 train_acc=0.990 val_acc=0.766 val_f1=0.748 (39s)
+resnet50  seed=777 epoch=082 train_acc=0.992 val_acc=0.769 val_f1=0.750 (40s)
+resnet50  seed=777 epoch=083 train_acc=0.992 val_acc=0.767 val_f1=0.747 (37s)
+resnet50  seed=777 epoch=084 train_acc=0.993 val_acc=0.769 val_f1=0.748 (39s)
+resnet50  seed=777 epoch=085 train_acc=0.993 val_acc=0.769 val_f1=0.748 (38s)
+resnet50  seed=777 epoch=086 train_acc=0.994 val_acc=0.769 val_f1=0.747 (39s)
+resnet50  seed=777 epoch=087 train_acc=0.994 val_acc=0.768 val_f1=0.745 (39s)
+resnet50  seed=777 epoch=088 train_acc=0.994 val_acc=0.768 val_f1=0.746 (38s)
+resnet50  seed=777 epoch=089 train_acc=0.995 val_acc=0.766 val_f1=0.744 (38s)
+resnet50  seed=777 epoch=090 train_acc=0.995 val_acc=0.769 val_f1=0.749 (39s)
+resnet50  seed=777 epoch=091 train_acc=0.995 val_acc=0.767 val_f1=0.745 (40s)
+resnet50  seed=777 epoch=092 train_acc=0.995 val_acc=0.768 val_f1=0.746 (39s)
+resnet50  seed=777 epoch=093 train_acc=0.995 val_acc=0.766 val_f1=0.745 (39s)
+resnet50  seed=777 epoch=094 train_acc=0.996 val_acc=0.765 val_f1=0.745 (38s)
+resnet50  seed=777 epoch=095 train_acc=0.996 val_acc=0.763 val_f1=0.742 (38s)
+resnet50  seed=777 epoch=096 train_acc=0.996 val_acc=0.764 val_f1=0.742 (38s)
+resnet50  seed=777 epoch=097 train_acc=0.996 val_acc=0.766 val_f1=0.746 (39s)
+resnet50  seed=777 epoch=098 train_acc=0.996 val_acc=0.765 val_f1=0.745 (39s)
+resnet50  seed=777 epoch=099 train_acc=0.996 val_acc=0.766 val_f1=0.747 (38s)
+resnet50  seed=777 epoch=100 train_acc=0.996 val_acc=0.766 val_f1=0.747 (37s)
+→ resnet50 seed=777: test_acc=0.7485 real_world_acc=0.7168 (66.7 phút)
+Benchmark · test giữ riêng · split 66e614e382c1
+model            val F1      test acc       test F1   default acc  real_world acc   params   phút
+resnet50     75.10±0.00    74.85±0.00    73.39±0.00    77.91±0.00      71.68±0.00    23.6M   66.7
+
+Backbone đề xuất (theo validation): resnet50
+<Figure size 1500x330 with 3 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmpdyy9un66.png]
+<Figure size 1500x500 with 2 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmpu1a7u_4u.png]
+<Figure size 1000x1000 with 1 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmpi0vamasz.png]
+<Figure size 1300x1200 with 1 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmpqfxiskqk.png]
+Cặp nhầm nhiều nhất của resnet50 (cộng 1 seed):
+  cardboard_packaging          → cardboard_boxes              9
+  cardboard_boxes              → cardboard_packaging          6
+  paper_cups                   → styrofoam_cups               5
+  plastic_food_containers      → plastic_cup_lids             4
+  plastic_water_bottles        → plastic_soda_bottles         4
+  aluminum_food_cans           → steel_food_cans              4
+  plastic_soda_bottles         → plastic_water_bottles        4
+  steel_food_cans              → aluminum_food_cans           4
+  plastic_cup_lids             → plastic_food_containers      4
+  eggshells                    → coffee_grounds               4
+<Figure size 1500x500 with 2 Axes>
+
+[Image saved to: C:\Users\ADMIN\AppData\Local\Temp\tmpzenycybl.png]
+WASTE30_RUN_COMPLETE

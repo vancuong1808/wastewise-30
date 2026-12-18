@@ -547,6 +547,43 @@ sub(13, 'epochs=1 if SMOKE else EPOCHS,',
     '    mix=MIX, mixup_alpha=MIXUP_ALPHA, cutmix_alpha=CUTMIX_ALPHA,\n'
     '    phase_epochs=(PHASE1_EPOCHS, PHASE2_EPOCHS), one_cycle_up=ONE_CYCLE_UP,')
 
+# Model modules are also importable locally; Kaggle receives the same source inline.
+from pathlib import Path
+
+sub(1, 'LEARNING_RATE = 1e-3', 'LEARNING_RATE = float(os.environ.get("WASTE30_LR", "1e-3"))')
+sub(1, 'WEIGHT_DECAY = 0.05', 'WEIGHT_DECAY = float(os.environ.get("WASTE30_WD", "0.05"))')
+sub(1, 'LR_FIND_EPOCHS, LR_FIND_MIN, LR_FIND_MAX = 2, 1e-6, 1e-2\n',
+    'LR_FIND_EPOCHS, LR_FIND_MIN, LR_FIND_MAX = 2, 1e-6, 1e-2\n'
+    'ARCH = frozenset(a.strip() for a in os.environ.get("WASTE30_ARCH", "").split(",") if a.strip())\n'
+    'assert ARCH <= {"d", "eca", "droppath", "dropout", "gem", "ms"}, ARCH\n'
+    'DROP_PATH_MAX = float(os.environ.get("WASTE30_DROP_PATH", "0.1"))\n'
+    'MODEL_DROP_PATH = float(os.environ["WASTE30_DROP_PATH"]) if "WASTE30_DROP_PATH" in os.environ else None\n'
+    'FC_DROPOUT = 0.2\n'
+    'assert math.isfinite(LEARNING_RATE) and LEARNING_RATE > 0\n'
+    'assert math.isfinite(WEIGHT_DECAY) and WEIGHT_DECAY >= 0\n'
+    'assert 0 <= DROP_PATH_MAX < 1 and (MODEL_DROP_PATH is None or 0 <= MODEL_DROP_PATH < 1)\n')
+sub(1, '+ ("-smoke" if SMOKE else "")',
+    '+ ("-arch-" + "+".join(sorted(ARCH)) if ARCH else "")'
+    ' + "".join("-" + key.removeprefix("WASTE30_").lower() + "-" + format(float(os.environ[key]), ".8g")'
+    ' for key in ("WASTE30_LR", "WASTE30_WD", "WASTE30_DROP_PATH") if key in os.environ)'
+    ' + ("-smoke" if SMOKE else "")')
+sub(13, 'epochs=1 if SMOKE else EPOCHS,',
+    'epochs=1 if SMOKE else EPOCHS, arch=sorted(ARCH), drop_path_max=DROP_PATH_MAX, model_drop_path=MODEL_DROP_PATH, fc_dropout=FC_DROPOUT,')
+
+arch_dir = Path(__file__).with_name("arch")
+model_sources = []
+for filename in ("resnet_parts.py", "regnety.py", "inceptionnext.py", "cvt.py", "__init__.py"):
+    source = (arch_dir / filename).read_text(encoding="utf-8")
+    source = "\n".join(line for line in source.splitlines() if not line.startswith("from ."))
+    model_sources.append(source)
+put(10, "\n\n".join(model_sources) + '''
+
+def build_model(name):
+    return create_model(name, NUM_CLASSES, ARCH, DROP_PATH_MAX, MODEL_DROP_PATH, FC_DROPOUT)
+
+for name in ARCHS:
+    print(f"{name:<20} {sum(p.numel() for p in build_model(name).parameters()) / 1e6:6.2f}M tham số")
+''')
 nb["metadata"]["kaggle"]["isInternetEnabled"] = False
 json.dump(nb, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok")

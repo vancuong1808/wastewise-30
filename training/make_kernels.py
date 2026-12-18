@@ -1,0 +1,81 @@
+"""Generate local self-contained experiments; this script never contacts Kaggle."""
+import copy
+import json
+from pathlib import Path
+
+
+EXPERIMENTS = [
+    ("r18-cos100", "resnet18", "", "42,123,777", {}),
+    ("r34-cos100", "resnet34", "", "42,123,777", {}),
+    ("a1-d", "resnet50", "d", "42", {}),
+    ("a2-eca", "resnet50", "eca", "42", {}),
+    ("a3-regularizers", "resnet50", "dropout,droppath", "42", {"WASTE30_DROP_PATH": "0.05"}),
+    ("a4-full-head", "resnet50", "d,eca,gem,ms,dropout", "42", {}),
+    ("h1-head", "resnet50", "gem,ms", "42", {}),
+    ("b-regnety4gf", "regnety4gf", "", "42", {}),
+    ("c1-inceptionnext", "inceptionnext_tiny", "", "42", {}),
+    # Official CvT YAML uses LR 2.5e-4/300 epochs, not a verified 5e-4/100ep recipe.
+    ("c2-cvt13", "cvt13", "", "42", {}),
+]
+
+
+def plan_experiments(experiments, ratios):
+    for name, model, flags, seeds, overrides in experiments:
+        seed_list = seeds.split(",")
+        assert 1 <= len(seed_list) <= 3
+        per_seed = 85 / 80 * 100 / 60 * ratios.get((model, flags), 1.0)
+        # Three seeds share a kernel only when their estimated session fits the budget.
+        groups = ([seed_list[:2], seed_list[2:]]
+                  if len(seed_list) == 3 and per_seed * 3 >= 4.5 else [seed_list])
+        for group in groups:
+            hours = per_seed * len(group)
+            assert len(group) <= 2 or hours < 4.5
+            kernel_name = name if len(groups) == 1 else name + "-s" + "-".join(group)
+            yield kernel_name, model, flags, ",".join(group), overrides, hours
+
+
+def make_kernels():
+    root = Path(__file__).resolve().parent
+    template = json.loads((root / "waste30-clean-resnet.ipynb").read_text(encoding="utf-8"))
+    evidence = root.parent / "handoff/test_arch_results.json"
+    ratios = {("resnet18", ""): 0.4, ("resnet34", ""): 0.65}
+    if evidence.exists():
+        tests = json.loads(evidence.read_text(encoding="utf-8"))["results"]
+        ratios.update({(r["model"], r["arch"]): r["time_ratio_per_image"] for r in tests})
+    print("kernel                 model                ARCH                         seeds  est.session-h  est.T4-GPU-h")
+    for name, model, flags, seeds, overrides, hours in plan_experiments(EXPERIMENTS, ratios):
+        notebook = copy.deepcopy(template)
+        env = dict(WASTE30_MODELS=model, WASTE30_ARCH=flags, WASTE30_SEEDS=seeds,
+                   WASTE30_SCHEDULE="cosine", WASTE30_SAM="0", WASTE30_MIX="0", **overrides)
+        config = "".join(notebook["cells"][1]["source"])
+        marker = "MANIFEST_PATH ="
+        defaults = "# Generated experiment defaults; user environment may override them.\n"
+        defaults += "".join(f"os.environ.setdefault({key!r}, {value!r})\n" for key, value in env.items())
+        assert config.count(marker) == 1
+        config = config.replace(marker, defaults + "\n" + marker, 1)
+        assert config.count("EPOCHS = 80\n") == 1 and config.count("PATIENCE = 20 ") == 1
+        config = config.replace("EPOCHS = 80\n", "EPOCHS = 100\n").replace("PATIENCE = 20 ", "PATIENCE = 100 ")
+        notebook["cells"][1]["source"] = config.splitlines(keepends=True)
+        for cell in notebook["cells"]:
+            if cell["cell_type"] == "code":
+                compile("".join(cell["source"]), name, "exec")
+                cell.update(outputs=[], execution_count=None)
+        notebook["metadata"]["kaggle"].update(isGpuEnabled=True, isInternetEnabled=False)
+        metadata = dict(id=f"cunity/waste30-arch-{name}", title=f"waste30-arch-{name}",
+                        code_file="nb.ipynb", language="python", kernel_type="notebook",
+                        is_private=True, enable_gpu=True, enable_internet=False,
+                        machine_shape="NvidiaTeslaT4", dataset_sources=["cunity/waste30-clean"],
+                        competition_sources=[], kernel_sources=[])
+        folder = root / "kernels" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "nb.ipynb").write_text(json.dumps(notebook, ensure_ascii=False, indent=1), encoding="utf-8")
+        (folder / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        print(f"{name:23} {model:20} {flags or '-':28} {seeds:5} {hours:12.2f} {2 * hours:13.2f}")
+    print("Estimates extrapolate short RTX3050 tests from R50 T4x2 85min/80ep; not a T4 benchmark or runtime guarantee.")
+
+
+if __name__ == "__main__":
+    budget_case = [("check", "resnet18", "", "42,123,777", {})]
+    assert [row[3] for row in plan_experiments(budget_case, {})] == ["42,123", "777"]
+    assert [row[3] for row in plan_experiments(budget_case, {("resnet18", ""): 0.4})] == ["42,123,777"]
+    make_kernels()

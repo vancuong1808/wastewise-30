@@ -150,7 +150,12 @@ Cùng công thức, thêm 20 epoch cho **+2 điểm** (val 73,0 → 74,9; test m
 Hình: [`results/upgrade-resnet50/recipes-val-curves.png`](../results/upgrade-resnet50/recipes-val-curves.png) (val macro-F1 và val loss theo epoch, trung bình 3 seed).
 
 - **Mixup/CutMix + SAM:** train acc giảm (96 so với 99), nhưng điểm test không tăng; thấp hơn baseline cùng số epoch. Bài gốc mixup chỉ thấy lợi khi huấn luyện dài hơn nhiều (ImageNet: không khác ở 90 epoch, có lợi ở 200 epoch).
-- **Hai đợt:** đợt 1 chỉ 20 epoch nên mô hình mới đạt ~48 val F1, nên đợt 2 gần như học lại từ đầu với LR thấp hơn baseline. Thua baseline khoảng 7–8 điểm val và 6–7 điểm test macro-F1, ở cả 3 seed. Một lần thử đầu với LR do công cụ dò LR chọn (1e-4) còn tệ hơn (val 60,6); công cụ dò chạy trên mô hình chưa hội tụ nên chọn sai.
+- **Hai đợt, diễn ra đúng như sau** (tổng 80 epoch, ResNet-50):
+  1. **Đợt 1 = 20 epoch** (epoch 1–20): AdamW LR 1e-3, warmup 5 epoch rồi cosine về 0 ở epoch 20, SAM bật mọi bước, EMA 0,998.
+  2. **Lấy checkpoint tốt nhất của đợt 1** theo val macro-F1 (bản EMA). Cả 3 seed đều là **epoch 20** (epoch cuối của đợt 1), vì val F1 còn tăng ở mọi epoch, nghĩa là mô hình chưa hội tụ. Điểm lấy ra: val F1 47,6 / 48,6 / 48,0 (seed 42 / 123 / 777).
+  3. **Đợt 2 = 60 epoch** (epoch 21–80): nạp đúng trọng số EMA epoch 20 đó, tạo AdamW mới, EMA mới và bộ chia tỉ lệ mới (trạng thái optimizer của đợt 1 không được lưu trong checkpoint), tắt SAM. LR theo one-cycle: 3,2e-5 ở epoch 21, tăng đến đỉnh **3e-4 ở epoch 38**, rồi cosine giảm về 3e-7 ở epoch 80. Checkpoint cuối là epoch có val F1 cao nhất trong cả 80 epoch: **epoch 78 / 76 / 76**, đều nằm ở đợt 2, với val F1 67,1 / 68,0 / 66,4.
+  - Vì đợt 1 chỉ đưa mô hình tới ~48 val F1, đợt 2 gần như học lại từ đầu với LR đỉnh thấp hơn baseline (3e-4 so với 1e-3), và val F1 vẫn còn tăng ở epoch 80.
+  - Lần thử đầu (chỉ seed 42): công cụ dò LR (2 epoch, 1e-6 → 1e-2, chạy trên mô hình epoch 20) chọn LR đỉnh 1e-4, đúng mức sàn cho phép; đợt 1 giống hệt (tốt nhất epoch 20, val F1 47,4), kết quả cuối chỉ 60,6 ở epoch 71. Thua baseline khoảng 7–8 điểm val và 6–7 điểm test macro-F1, ở cả 3 seed. Một lần thử đầu với LR do công cụ dò LR chọn (1e-4) còn tệ hơn (val 60,6); công cụ dò chạy trên mô hình chưa hội tụ nên chọn sai.
 - **Đo độ phẳng** ba mô hình ResNet-50 80 epoch ([`results/flatness-resnet50/flatness.png`](../results/flatness-resnet50/flatness.png)): seed 123 "sắc" nhất nhưng điểm không tệ, nên với 3 điểm dữ liệu độ sắc không dự báo được kết quả.
 
 **Kết luận:** giữ nguyên công thức baseline. Hai cách này **không** cải thiện nên chỉ ghi là kết quả âm.

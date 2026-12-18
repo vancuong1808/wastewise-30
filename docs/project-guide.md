@@ -74,6 +74,8 @@ Biểu đồ về dữ liệu (tạo từ pipeline làm sạch): `data/final/was
 
 ## 4. Mô hình baseline
 
+> **Baseline chính để so sánh mọi cải tiến: ResNet-50, cosine 100 epoch, 3 seed, test macro-F1 73,41 ± 0,23.** Bản 80 epoch chỉ để chọn mô hình và tham chiếu.
+
 Baseline là **ResNet-50 tự viết, train từ đầu, cosine 100 epoch**, dùng toàn bộ nhóm dữ liệu train ("full").
 
 | Thành phần | Giá trị |

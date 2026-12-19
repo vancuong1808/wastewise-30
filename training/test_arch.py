@@ -219,7 +219,7 @@ def main():
     z = torch.tensor([-1., 0., 1000.], device=device).reshape(1, 1, 1, 3)
     with torch.autocast(device.type, dtype=torch.float16, enabled=device.type == "cuda"):
         gem(z).sum().backward()
-    assert torch.isfinite(gem.p.grad)
+    assert torch.isfinite(gem.p.grad).all() and gem.p.grad[1:].abs().sum() == 0
     assert not torch.equal(drop_path(torch.ones(64, 1, 1, 1), 0.5, True), torch.ones(64, 1, 1, 1))
     assert drop_path(torch.ones(4, 197, 384), 0.1, True).shape == (4, 197, 384)
     rows = []

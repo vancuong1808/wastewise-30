@@ -4,6 +4,7 @@ Source: https://github.com/sail-sg/inceptionnext/blob/main/models/inceptionnext.
 """
 import torch
 from torch import nn
+import torch.nn.functional as F
 from .resnet_parts import drop_path
 
 
@@ -60,4 +61,4 @@ class InceptionNeXtTiny(nn.Module):
                     nn.init.zeros_(module.bias)
 
     def forward(self, x):
-        return self.head(self.stages(self.stem(x)).mean((2, 3)))
+        return self.head(F.adaptive_avg_pool2d(self.stages(self.stem(x)), 1).flatten(1))

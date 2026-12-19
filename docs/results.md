@@ -2,7 +2,7 @@
 
 All numbers are percentages unless noted. Raw files are in [`results/`](../results/).
 
-> **Main baseline for every comparison: ResNet-50, cosine 100 epochs, warmup 5, no Mixup/CutMix, no SAM, no early stop, data `full`, seeds 42 / 123 / 777: val macro-F1 74.9, test accuracy 75.1, test macro-F1 73.41 ± 0.23** (see the section "Baseline: ResNet-50, 100 epochs"). The 80-epoch tables are the model-selection step and a reference only; a change counts as an improvement only against this baseline, with the same recipe and seeds.
+> **Main baseline for every comparison: ResNet-50, cosine 100 epochs, weight decay 0.1, 3 seeds: val macro-F1 75.3 ± 0.5, test macro-F1 73.5 ± 0.6** (section "Final baseline"). The same recipe was run on ResNet-18 and 34. The earlier 80-epoch tables and the weight-decay-0.05 ResNet-50 runs are the model-selection step and the matched control for the architecture runs; a change counts as an improvement only against the baseline with the same recipe and seeds.
 
 ## Protocol
 
@@ -57,7 +57,21 @@ Same recipe as above with a 100-epoch cosine schedule (5-epoch warmup), no Mixup
 | **100 epochs** | 123 | **74.4** | **75.0** | **73.2** | 98.8 | 79 |
 | **100 epochs** | 777 | **75.1** | **74.9** | **73.4** | 98.8 | 77 |
 
-On the same two seeds, 20 more epochs add about +2.1 val macro-F1 and +2.0 test macro-F1. The 100-epoch mean over three seeds is 74.9 val macro-F1, 75.1 test accuracy and **73.41 ± 0.23 test macro-F1**. This is the baseline to beat. Learning curves for train, val and test: `results/upgrade-resnet50/cosine100-seed42-123/learning-curves.png`.
+On the same two seeds, 20 more epochs add about +2.1 val macro-F1 and +2.0 test macro-F1. The 100-epoch mean over three seeds is 74.9 val macro-F1, 75.1 test accuracy and **73.41 ± 0.23 test macro-F1**. This weight-decay-0.05 set is the matched control for the architecture runs (they used the same recipe); the main baseline is the weight-decay-0.1 set in "Final baseline". Learning curves for train, val and test: `results/upgrade-resnet50/cosine100-seed42-123/learning-curves.png`.
+
+## Final baseline (decision, 2026-12-19)
+
+**Main baseline for every comparison: ResNet-50, cosine 100 epochs, weight decay 0.1, 3 seeds (42 / 123 / 777): val macro-F1 75.3 ± 0.5, test accuracy 75.0, test macro-F1 73.5 ± 0.6.** ResNet-18 and ResNet-34 were run with exactly the same recipe, so the three-model table below uses one protocol. The earlier ResNet-50 set with weight decay 0.05 (test macro-F1 73.41 ± 0.23) is the same within seed noise; it is kept as the matched control for the architecture runs, which were launched with weight decay 0.05 (see "Baseline: ResNet-50, 100 epochs").
+
+Recipe (all three models): AdamW lr 1e-3, weight decay 0.1 (none on BatchNorm and bias), 5-epoch warmup then cosine to 100 epochs, label smoothing 0.1, class weights proportional to 1/sqrt(n), EMA 0.998, AMP, batch 128, early stop patience 20, no Mixup/CutMix/SAM, data `full`, selection by val macro-F1, test for reporting only.
+
+| Model | Params | Val macro-F1 | Test accuracy | Test macro-F1 | Train accuracy | Best epochs |
+|---|---:|---:|---:|---:|---:|---|
+| ResNet-18 | 11.2M | 70.8 ± 1.1 | 70.8 | 69.3 ± 0.4 | 99.5 | 76 / 95 / 77 |
+| ResNet-34 | 21.3M | 71.0 ± 0.4 | 72.7 | 71.1 ± 0.5 | 99.5 | 82 / 95 / 67 |
+| **ResNet-50 (main baseline)** | 23.6M | **75.3 ± 0.5** | **75.0** | **73.5 ± 0.6** | 99.1 | 78 / 85 / 74 |
+
+Per seed 42 / 123 / 777, test macro-F1: ResNet-18 69.5 / 69.5 / 68.8, ResNet-34 71.5 / 71.2 / 70.5, ResNet-50 74.2 / 73.4 / 73.0. ResNet-50 > ResNet-34 > ResNet-18 on every seed. All models reach about 99% train accuracy, so none is limited by capacity (see `error-analysis.md`). Early stop patience 20 never changes the result: on the ResNet-50 weight-decay-0.05 runs it would stop at epochs 93 / 99 / 97, after the best epochs 73 / 79 / 77. Runs were done on Colab T4; files in `results/baseline-3models-wd01/<r18|r34|r50>/`.
 
 ## Training variants tried on ResNet-50 (no improvement)
 

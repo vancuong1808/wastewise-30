@@ -20,12 +20,18 @@ class ECA(nn.Module):
         super().__init__()
         t = int(abs((math.log2(channels) + b) / gamma))
         self.k = t if t % 2 else t + 1
-        self.weight = nn.Parameter(torch.empty(self.k).uniform_(-1 / math.sqrt(self.k), 1 / math.sqrt(self.k)))  # 1-D: không weight decay
+        # Tham số 1-D, đệm lên bội số của 4 phần tử (chỉ k phần tử đầu được dùng, phần đệm không có gradient):
+        # nn.DataParallel (Kaggle T4 x2) gây "CUDA error: misaligned address" khi sao chép tham số quá nhỏ/lẻ sang GPU thứ hai.
+        weight = torch.zeros(-(-self.k // 4) * 4)
+        weight[:self.k].uniform_(-1 / math.sqrt(self.k), 1 / math.sqrt(self.k))
+        self.weight = nn.Parameter(weight)
 
     def forward(self, x):
-        y = x.mean((2, 3)).unsqueeze(1)
-        y = F.conv1d(y, self.weight.view(1, 1, -1), padding=self.k // 2).squeeze(1)
-        return x * torch.sigmoid(y)[:, :, None, None]
+        y = F.adaptive_avg_pool2d(x, 1).flatten(1).float()
+        # conv1d viết tay bằng tổng dịch: F.conv1d fp16 với kernel 3-5 phần tử gây "CUDA error: misaligned address" trên T4 (Kaggle)
+        yp = F.pad(y, (self.k // 2, self.k // 2))
+        y = sum(self.weight.float()[i] * yp[:, i:i + y.shape[1]] for i in range(self.k))
+        return x * torch.sigmoid(y).to(x.dtype)[:, :, None, None]
 
 
 def drop_path(x, p, training):
@@ -40,12 +46,12 @@ class GeM(nn.Module):
     # One shared exponent; fp32 keeps powers/reductions finite under AMP.
     def __init__(self):
         super().__init__()
-        self.p = nn.Parameter(torch.tensor(3.0))
+        self.p = nn.Parameter(torch.tensor([3.0, 0.0, 0.0, 0.0]))  # 4 phần tử (chỉ p[0] dùng) vì lý do căn lề như ECA
 
     def forward(self, x):
         with torch.autocast(device_type=x.device.type, enabled=False):
-            p = self.p.clamp(min=1e-6)
-            return x.float().clamp(min=1e-6).pow(p).mean((2, 3), keepdim=True).pow(1 / p)
+            p = self.p[0].clamp(min=1e-6)
+            return F.adaptive_avg_pool2d(x.float().clamp(min=1e-6).pow(p), 1).pow(1 / p)
 
 
 class BasicBlock(nn.Module):

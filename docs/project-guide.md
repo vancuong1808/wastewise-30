@@ -4,7 +4,16 @@ Tài liệu này giải thích **dự án làm gì, mô hình baseline là gì, 
 
 Quy ước: mọi con số là phần trăm (%) nếu không ghi khác. "Seed" là số khởi tạo ngẫu nhiên, dự án luôn chạy 3 seed (42, 123, 777) và báo trung bình.
 
+## Tóm tắt trong một phút
+
+- **Bài toán:** nhận ảnh một món rác gia dụng, đoán thuộc 1 trong 30 loại. Dữ liệu: 10.448 ảnh đã làm sạch; val và test (1.193 và 1.181 ảnh) chỉ chứa ảnh gốc "core", ảnh bổ sung chỉ nằm trong train.
+- **Mô hình:** ResNet viết tay, học từ đầu (không dùng trọng số có sẵn). Ba cỡ: ResNet-18, 34, 50.
+- **Baseline đã chốt:** cả ba mô hình train cùng công thức (AdamW, weight decay 0,1, cosine 100 epoch, 3 seed 42/123/777). **Baseline chính để so sánh mọi cải tiến là ResNet-50: test macro-F1 73,5 ± 0,6** (R18: 69,3, R34: 71,1).
+- **Vấn đề chính:** học vẹt. Train accuracy ~99% nhưng val/test chỉ ~75%. Các cách chống học vẹt đã thử (weight decay lớn hơn, Dropout/DropPath, Mixup/CutMix + SAM, hai đợt) đều không giúp; phân tích lỗi cho thấy nguyên nhân chính là thiếu ảnh cùng phân phối với test, không phải nhãn nhiễu hay lệch miền.
+- **Cải tiến kiến trúc đang thử:** mới có ResNet-D (A1) cho cải thiện rõ trên 1 seed (+2,3 val); các kiến trúc khác đang chạy. Mục 5 kể từng giai đoạn, mục 7 là kết quả cải tiến.
+
 ---
+
 
 ## 1. Bài toán
 
@@ -63,7 +72,12 @@ Biểu đồ về dữ liệu (tạo từ pipeline làm sạch): `data/final/was
 - **EMA (trung bình động mũ)**: giữ một bản trọng số "mượt" là trung bình các bản gần đây (hệ số 0,998). Bản EMA thường tổng quát hoá tốt hơn bản thô. Điểm báo cáo là của bản EMA.
 - **AMP (mixed precision)**: tính bằng số nửa độ chính xác để nhanh hơn, tốn ít bộ nhớ.
 - **Data augmentation (tăng cường dữ liệu)**: biến đổi ảnh khi học (cắt ngẫu nhiên, lật, đổi màu TrivialAugment, che ngẫu nhiên RandomErasing) để mô hình thấy "nhiều" ảnh hơn.
-- **Early stopping**: dừng nếu val không tốt hơn sau một số epoch (dự án dùng 20; ở 100 epoch cuối tắt đi).
+- **Early stopping (dừng sớm) và patience (độ kiên nhẫn)**: nếu val macro-F1 không lập kỷ lục mới sau `patience` epoch liên tiếp thì dừng. Bộ baseline dùng patience 20; với ResNet-50 điều này chỉ kích hoạt sau epoch tốt nhất (ví dụ dừng ở epoch 93 khi epoch tốt nhất là 73), nên không đổi kết quả, chỉ tiết kiệm thời gian.
+- **Weight decay (phạt trọng số)**: mỗi bước, mọi trọng số bị kéo nhẹ về 0 một lượng tỉ lệ với hệ số này (0,05 hoặc 0,1). Trọng số nhỏ thì mô hình "mượt" hơn, ít uốn theo từng ảnh train. Không áp cho BatchNorm và bias.
+- **Số tham số**: tổng số con số mô hình tự điều chỉnh khi học (ví dụ ResNet-50: 23,6 triệu).
+- **Checkpoint**: file `.pt` lưu trọng số của mô hình tại epoch tốt nhất, để dùng lại mà không phải train lại.
+- **Macro-F1 theo miền**: tính macro-F1 riêng cho ảnh `default` và `real_world`.
+- **Tương quan (r)**: số từ −1 đến 1 đo hai đại lượng đi cùng nhau đến mức nào (không chứng minh nguyên nhân).
 
 **Về các kỹ thuật đã thử**
 - **Mixup / CutMix**: trộn hai ảnh (cộng mờ, hoặc cắt dán một mảng) và trộn luôn nhãn ("60% chai, 40% lon"): *nhãn mềm*.
@@ -72,34 +86,38 @@ Biểu đồ về dữ liệu (tạo từ pipeline làm sạch): `data/final/was
 - **Flatness probe (đo độ phẳng)**: cộng nhiễu ngẫu nhiên vào trọng số với độ lớn tăng dần rồi xem loss tăng nhanh cỡ nào.
 - **ResNet-D, ECA, GeM, DropPath...**: các cải tiến kiến trúc, xem mục 8.
 
-## 4. Mô hình baseline
+## 4. Baseline: ba mô hình cùng một công thức
 
-> **Baseline chính để so sánh mọi cải tiến: ResNet-50, cosine 100 epoch, 3 seed, test macro-F1 73,41 ± 0,23.** Bản 80 epoch chỉ để chọn mô hình và tham chiếu.
+> **Baseline chính để so sánh mọi cải tiến: ResNet-50, cosine 100 epoch, weight decay 0,1, 3 seed: test macro-F1 73,5 ± 0,6** (val macro-F1 75,3 ± 0,5). ResNet-18 và ResNet-34 chạy đúng cùng công thức để có bảng so sánh ba cỡ mô hình trên một giao thức duy nhất.
 
-Baseline là **ResNet-50 tự viết, train từ đầu, cosine 100 epoch**, dùng toàn bộ nhóm dữ liệu train ("full").
+**Công thức train (giống nhau cho cả ba mô hình):**
 
 | Thành phần | Giá trị |
 |---|---|
-| Mô hình | ResNet-50: 23,6M tham số, khởi tạo kaiming, zero-init BN cuối khối |
-| Tối ưu | AdamW, LR 1e-3, weight decay 0,05 (không áp cho BN và bias) |
+| Mô hình | ResNet tự viết, khởi tạo kaiming, zero-init BN cuối khối |
+| Dữ liệu train | "full": core + ảnh ngoài + ảnh vẽ/render + ảnh quần áo đã cắt + ảnh khôi phục |
+| Tối ưu | AdamW, LR 1e-3, **weight decay 0,1** (không áp cho BN và bias) |
 | Lịch LR | Warmup 5 epoch rồi cosine, tổng 100 epoch |
 | Loss | Cross-entropy, label smoothing 0,1, class weight tỉ lệ 1/√n |
 | Tăng cường | RandomResizedCrop 224 (0,6–1), lật ngang, TrivialAugmentWide, RandomErasing 0,15 |
-| Khác | Batch 128, EMA 0,998, AMP; **không** Mixup/CutMix/SAM |
-| Chọn epoch | Epoch có val macro-F1 cao nhất (bản EMA) |
+| Khác | Batch 128, EMA 0,998, AMP, early stop patience 20; **không** Mixup/CutMix/SAM |
+| Chọn epoch | Epoch có val macro-F1 cao nhất (bản EMA); test chỉ để báo cáo |
 
-**Kết quả baseline (3 seed)**
+**Kết quả (trung bình ± độ lệch chuẩn của 3 seed; file ở `results/baseline-3models-wd01/`):**
 
-| Seed | Val macro-F1 | Test accuracy | Test macro-F1 |
-|---|---:|---:|---:|
-| 42 | 75,3 | 75,3 | 73,7 |
-| 123 | 74,4 | 75,0 | 73,2 |
-| 777 | 75,1 | 74,9 | 73,4 |
-| **Trung bình** | **~74,9** | **~75,1** | **73,41 ± 0,23** |
+| Mô hình | Số tham số | Val macro-F1 | Test accuracy | Test macro-F1 | Train accuracy |
+|---|---:|---:|---:|---:|---:|
+| ResNet-18 | 11,2M | 70,8 ± 1,1 | 70,8 | 69,3 ± 0,4 | 99,5 |
+| ResNet-34 | 21,3M | 71,0 ± 0,4 | 72,7 | 71,1 ± 0,5 | 99,5 |
+| **ResNet-50 (baseline chính)** | 23,6M | **75,3 ± 0,5** | **75,0** | **73,5 ± 0,6** | 99,1 |
 
-Train accuracy khoảng 98,8% nên mô hình học vẹt khá nhiều (khoảng cách ~24 điểm giữa train và test).
+Theo từng seed (42 / 123 / 777), test macro-F1: ResNet-18 69,5 / 69,5 / 68,8; ResNet-34 71,5 / 71,2 / 70,5; ResNet-50 74,2 / 73,4 / 73,0. **Thứ tự R50 > R34 > R18 đúng ở cả 3 seed.**
 
-Hình đọc cùng bảng: [`learning-curves.png`](../results/upgrade-resnet50/cosine100-seed42-123/learning-curves.png) (loss, accuracy, macro-F1 của train/val/test theo epoch), [`confusion-matrix.png`](../results/upgrade-resnet50/cosine100-seed42-123/confusion-matrix.png) (ô hàng i cột j là số ảnh lớp i bị đoán thành lớp j), [`class-f1.png`](../results/upgrade-resnet50/cosine100-seed42-123/class-f1.png) (điểm từng lớp).
+**Vì sao chọn ResNet-50 làm baseline chính:** nó cao nhất, hơn ResNet-34 khoảng 4 điểm val và 2,4 điểm test ở mọi seed, trong khi R18 và R34 gần nhau hơn. Cả ba đều đạt ~99% train accuracy, nên khoảng cách với val/test (~24 điểm) là học vẹt chứ không phải mô hình quá nhỏ.
+
+**Một điều cần biết khi đọc số liệu (để không bị bất ngờ):** ngoài bộ trên, ResNet-50 còn được chạy với weight decay 0,05 (cosine 100 epoch, không early stop, 3 seed): val 74,9, test macro-F1 73,41 ± 0,23. Hai bộ khác nhau trong mức nhiễu giữa các seed (73,5 và 73,41), nên chọn 0,1 hay 0,05 không đổi kết luận. Bản 0,05 được giữ làm **đối chứng khớp công thức cho các thí nghiệm kiến trúc ở mục 7** (chúng đã chạy với 0,05), xem mục 6. ResNet-18/34 không được chạy ở 0,05 vì đã chốt dùng một công thức duy nhất 0,1 cho cả ba.
+
+Hình đọc cùng bảng: [`learning-curves.png`](../results/baseline-3models-wd01/r50/learning-curves.png) (loss, accuracy, macro-F1 của train/val/test theo epoch), [`confusion-matrix.png`](../results/baseline-3models-wd01/r50/confusion-matrix.png) (ô hàng i cột j là số ảnh lớp i bị đoán thành lớp j), [`class-f1.png`](../results/baseline-3models-wd01/r50/class-f1.png) (điểm từng lớp); cùng bộ ba hình cho R18 và R34 nằm ở `results/baseline-3models-wd01/r18/` và `r34/`.
 
 **Cách đọc đường cong học:** đường train đi lên gần 100%, đường val và test dừng ở ~75% và nằm sát nhau (chứng tỏ val và test cùng độ khó, chia hợp lý). Loss val chạm đáy quanh epoch 60–75 rồi đi ngang; khoảng cách giữa train loss và val loss chính là học vẹt.
 
@@ -165,13 +183,29 @@ Hình: [`results/upgrade-resnet50/recipes-val-curves.png`](../results/upgrade-re
 ### Quyết định về phạm vi thử nghiệm (ghi lại để người sau khỏi chạy lại)
 Hai cách huấn luyện mới (Mixup/CutMix + SAM, hai đợt) chỉ được chạy **trên ResNet-50** (đủ 3 seed), **không** chạy trên ResNet-18/34. Lý do: ResNet-50 là mô hình tốt nhất ở giai đoạn 3 và là mô hình sẽ được cải tiến; hai cách đó đã không thắng ở ResNet-50, nên chạy lại ở hai mô hình nhỏ hơn không đổi quyết định nào và tốn nhiều giờ GPU. Còn **ResNet-18/34 được chạy với đúng công thức baseline (cosine 100 epoch, 3 seed)** để bảng baseline cuối cùng cùng một giao thức cho cả ba mô hình (tình trạng: xem [`progress.md`](progress.md)).
 
+### Giai đoạn 7. Phạt trọng số mạnh hơn có giảm học vẹt không? (weight decay 0,05 → 0,1, ResNet-50)
+ResNet-50 với weight decay 0,1 cho test macro-F1 73,5 ± 0,6, so với 73,41 ± 0,23 ở 0,05: **như nhau trong nhiễu**. Train accuracy vẫn ~99%. **Kết luận:** tăng weight decay không giảm học vẹt; dùng 0,1 làm công thức chuẩn cho cả ba mô hình (xem mục 4).
+
+### Giai đoạn 8. Phân tích lỗi: nguyên nhân học vẹt nằm ở đâu? ([`error-analysis.md`](error-analysis.md))
+Dùng dự đoán trên test của 3 seed baseline (chỉ phân tích, không cần train thêm):
+- **Lệch miền: không có giữa train và test.** Cả hai miền `default` và `real_world` đều có trong train. Ảnh `real_world` điểm thấp hơn khoảng 7 điểm accuracy (71 so với 78–79) vì khó hơn (nền lộn xộn).
+- **Nhãn nhiễu: giải thích rất ít.** Khi mô hình đoán sai thì thường không tự tin (độ tự tin trung bình 0,5). Chỉ 39 ảnh test (3,3%) bị đoán cùng một nhãn sai ở cả 3 seed với độ tự tin cao; bỏ chúng thì accuracy tăng khoảng 2,5 điểm (75,3 → 77,8), còn rất xa khoảng cách ~24 điểm.
+- **Lỗi hệ thống:** 18,6% ảnh test sai ở cả 3 seed; các cặp hay nhầm là các vật liệu/đồ vật rất giống nhau (chai nước ngọt nhựa ↔ chai nước nhựa, hộp bìa ↔ bao bì bìa, lon nhôm ↔ lon thép).
+- **Số ảnh core của lớp tương quan với điểm** (r = +0,61), còn ảnh ngoài thì tương quan âm (−0,43): ảnh ngoài không thay thế được ảnh cùng phân phối với test. Đây là tương quan, chưa phải thí nghiệm nhân quả.
+
+**Kết luận:** nhiều khả năng nguyên nhân chính là thiếu ảnh cùng phân phối với test cho từng lớp. Mức val 85–90% không thể đạt chỉ bằng đổi kiến trúc hay chính quy hoá với dữ liệu hiện tại; cần thêm dữ liệu core-like hoặc đổi tiền đề (trọng số pretrained). Một lần thu thêm ảnh (`external2`, 315 ảnh) đã được thử nhưng gần như không tăng các lớp yếu ([`external-data-round2.md`](external-data-round2.md)).
+
+### Giai đoạn 9. Thử cải tiến kiến trúc ResNet-50 (nhánh A, seed 42) — xem mục 7
+Chỉ ResNet-D cho cải thiện rõ; các thành phần còn lại không giúp riêng lẻ hoặc khi ghép.
+
 ## 6. Cách so sánh công bằng (áp dụng cho mọi cải tiến)
 - Cùng dữ liệu, cùng dấu vân tay chia, cùng công thức (100 epoch cosine), **cùng 3 seed**; chỉ thay đúng một thứ.
 - **Chọn mô hình và epoch theo val**, test chỉ xem để báo cáo.
 - Gọi là **cải tiến thật** khi: val macro-F1 trung bình hơn baseline khoảng **+2 điểm** và **thắng ở cả 3 seed**. Báo cáo kèm chênh lệch trung bình ± độ lệch, kích thước hiệu ứng, và McNemar trên test.
+- **Đối chứng khớp công thức:** các thí nghiệm kiến trúc nhánh A, B, C đã chạy với weight decay 0,05 và không early stop. Chúng được so với ResNet-50 weight decay 0,05 (seed 42: val 75,3, test macro-F1 73,7; trung bình 3 seed test 73,41 ± 0,23), và so thêm với baseline chính 0,1 (seed 42: val 75,2, test 74,2). Hai đối chứng cho cùng kết luận về hướng; số "so với baseline" trong mục 7 dùng bản 0,05 khớp công thức.
 - Lý do cần khắt khe: chỉ riêng đổi seed đã làm kết quả lệch ±0,5–1 điểm.
 
-## 7. Cải tiến đang chuẩn bị (ba nhánh)
+## 7. Cải tiến kiến trúc (ba nhánh) và kết quả đến nay
 
 Nghiên cứu: [`research-notes/architecture-improvements.md`](research-notes/architecture-improvements.md), [`-2.md`](research-notes/architecture-improvements-2.md), [`-3.md`](research-notes/architecture-improvements-3.md), [`regnety-spec.md`](research-notes/regnety-spec.md). Mỗi file có phần "Kiểm tra độc lập" cuối bài ghi con số nào đã đối chiếu với bài gốc và con số nào chỉ là ước lượng.
 
@@ -182,6 +216,19 @@ Nghiên cứu: [`research-notes/architecture-improvements.md`](research-notes/ar
 | **C** Họ hiện đại | InceptionNeXt-T, CvT-13 | Conv hiện đại / lai conv và attention | c1-inceptionnext, c2-cvt13 |
 
 Mọi mô hình được viết tay trong `training/arch/` và kiểm bằng `training/test_arch.py` (số tham số khớp bản `timm` với RegNetY và InceptionNeXt). Ablation tách từng thay đổi trên seed 42 trước, rồi chỉ ứng viên tốt nhất mới chạy thêm seed 123 và 777.
+
+**Kết quả nhánh A, ResNet-50 một seed (42), so với ResNet-50 weight decay 0,05 cùng seed (val 75,3, test macro-F1 73,7):**
+
+| Cấu hình | Thay đổi so với baseline | Val macro-F1 | Test accuracy | Test macro-F1 | Train acc |
+|---|---|---:|---:|---:|---:|
+| Baseline | không | 75,3 | 75,3 | 73,7 | 98,8 |
+| **A1** | ResNet-D | **77,6** | 78,3 | **77,1** | 99,4 |
+| A2 | ECA | 76,1 | 75,0 | 73,8 | 99,2 |
+| A3 | Dropout + DropPath 0,05 | 75,2 | 75,2 | 74,0 | 99,2 |
+| H1 | GeM + đặc trưng stage 3 | 75,0 | 76,0 | 74,4 | 99,9 |
+| A4 | ResNet-D + ECA + GeM + stage 3 + Dropout | 76,1 | 78,3 | 76,8 | 100,0 |
+
+**Đọc kết quả:** chỉ **ResNet-D (A1)** vượt ngưỡng +2 val ở seed 42 (+2,3 val, +3,4 test). Ghép nhiều thành phần (A4) không tốt hơn A1 đứng riêng và đưa train accuracy lên 100% (học vẹt hơn). Đây mới là sàng lọc một seed; theo quy tắc ở mục 6, A1 cần thêm seed 123 và 777 mới kết luận được. RegNetY-4.0GF (B) và InceptionNeXt-T (C1) đang chạy seed 42; CvT-13 (C2) chưa chạy vì ước tính ~5 giờ, quá ngưỡng an toàn của Kaggle. Kết quả từng cấu hình ở `results/arch-branches/<tên>-seed42/`.
 
 ## 8. Giải thích các cải tiến kiến trúc
 
@@ -199,7 +246,8 @@ Mọi mô hình được viết tay trong `training/arch/` và kiểm bằng `tr
 |---|---|
 | Số liệu chi tiết, protocol, McNemar | [`results.md`](results.md) |
 | Trạng thái, việc đang chờ, quyết định | [`progress.md`](progress.md) |
-| Kết quả từng lần chạy (CSV, ảnh, log) | `results/benchmark-80ep/`, `results/upgrade-resnet50/`, `results/ablation-80ep/`, `results/flatness-resnet50/` |
+| Kết quả từng lần chạy (CSV, ảnh, log) | `results/baseline-3models-wd01/` (baseline chính), `results/benchmark-80ep/`, `results/upgrade-resnet50/`, `results/arch-branches/`, `results/ablation-80ep/`, `results/flatness-resnet50/`, `results/analysis/` |
+| Phân tích lỗi | [`error-analysis.md`](error-analysis.md) |
 | Code mô hình | `training/arch/` |
 | Sinh notebook Kaggle | `training/make_clean_notebook.py`, `training/make_kernels.py` |
 | Gộp kết quả 3 seed | `training/merge_benchmark.py` |

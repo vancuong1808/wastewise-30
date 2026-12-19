@@ -5,8 +5,8 @@ from pathlib import Path
 
 
 EXPERIMENTS = [
-    ("r18-cos100", "resnet18", "", "42,123,777", {}),
-    ("r34-cos100", "resnet34", "", "42,123,777", {}),
+    ("r18-wd01", "resnet18", "", "42,123,777", {"WASTE30_WD": "0.1"}),
+    ("r34-wd01", "resnet34", "", "42,123,777", {"WASTE30_WD": "0.1"}),
     ("a1-d", "resnet50", "d", "42", {}),
     ("a2-eca", "resnet50", "eca", "42", {}),
     ("a3-regularizers", "resnet50", "dropout,droppath", "42", {"WASTE30_DROP_PATH": "0.05"}),
@@ -54,7 +54,7 @@ def make_kernels():
         assert config.count(marker) == 1
         config = config.replace(marker, defaults + "\n" + marker, 1)
         assert config.count("EPOCHS = 80\n") == 1 and config.count("PATIENCE = 20 ") == 1
-        config = config.replace("EPOCHS = 80\n", "EPOCHS = 100\n").replace("PATIENCE = 20 ", "PATIENCE = 100 ")
+        config = config.replace("EPOCHS = 80\n", "EPOCHS = 100\n").replace("PATIENCE = 20 ", "PATIENCE = 20 " if "WASTE30_WD" in overrides else "PATIENCE = 100 ")
         notebook["cells"][1]["source"] = config.splitlines(keepends=True)
         for cell in notebook["cells"]:
             if cell["cell_type"] == "code":

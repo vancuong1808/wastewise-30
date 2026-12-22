@@ -35,6 +35,8 @@ Hand-written ResNets trained from scratch, 80 epochs, mean of 3 seeds. ResNet-50
 
 **Main baseline for every comparison: ResNet-50, cosine 100 epochs, weight decay 0.1, 3 seeds (42 / 123 / 777): val macro-F1 75.3 ± 0.5, test macro-F1 73.5 ± 0.6.** ResNet-18 and ResNet-34 use the same recipe (test macro-F1 69.3 ± 0.4 and 71.1 ± 0.5). Mixup/CutMix + SAM and a two-phase schedule were tried on ResNet-50 and did not beat it; of the architecture variants, only ResNet-D shows a clear gain so far (one seed).
 
+**15-class baseline (`cunity/waste30-v2r3w`, same cosine 100ep / wd 0.1 / 3-seed recipe):** ResNet-18 `76.80 ± 0.89%`, ResNet-34 `78.18 ± 1.56%`, **ResNet-50 `81.24 ± 0.46%` Test macro-F1** (`84.50% Acc / 83.55% F1` 3-seed ensemble; McNemar `p < 0.032` on all 3 seeds vs R18/R34). Full report: [`docs/results-waste15-v2r3w.md`](docs/results-waste15-v2r3w.md).
+
 Protocol, ablation, training variants and analysis: [`docs/results.md`](docs/results.md). New to the project: start with [`docs/project-guide.md`](docs/project-guide.md); current status: [`docs/progress.md`](docs/progress.md).
 
 ![train val test](results/benchmark-80ep/merged/overview.png)
@@ -100,6 +102,7 @@ python training/merge_benchmark.py <directory>
 ## Documentation
 
 - [`docs/results.md`](docs/results.md): baseline results, data ablation, model-or-data analysis
+- [`docs/results-waste15-v2r3w.md`](docs/results-waste15-v2r3w.md): 15-class (`cunity/waste30-v2r3w`) ResNet-18/34/50 baseline report, McNemar tests & error analysis
 
 - [`docs/waste30-cleaning.md`](docs/waste30-cleaning.md): cleaning method and findings
 - [`docs/external-data.md`](docs/external-data.md): external sources, licences, leak checks, balancing

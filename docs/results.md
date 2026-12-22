@@ -152,5 +152,6 @@ Architecture work (ResNet-D, SE/ECA, DropPath) should be trained with the 100-ep
 | `results/upgrade-resnet50/<run>/` | ResNet-50 100-epoch baseline and the training variants: metrics, histories, predictions, charts, logs |
 | `results/flatness-resnet50/` | loss flatness probe |
 | `results/shared/` | files identical in every run: `split.csv`, data and augmentation previews, near-duplicate report |
+| `results/baseline-3models-15c-wd01/` | 15-class (`cunity/waste30-v2r3w`) 3-model baseline (ResNet-18/34/50, cosine 100ep, wd 0.1, 3 seeds); full report in [`docs/results-waste15-v2r3w.md`](results-waste15-v2r3w.md) |
 
 The notebooks were pulled from Kaggle without cell outputs; the outputs are the log, CSV and PNG files next to them. Model checkpoints (`.pt`) are not in git. Folders with `twophase-seed42-123` or `mix-sam100-seed42-123` also hold the history of the killed seed-777 run; use the `seed777` folders for that seed.

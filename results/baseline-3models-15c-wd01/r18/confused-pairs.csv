@@ -1,0 +1,11 @@
+true,predicted,count
+glass_jars,metal_cans,19
+glass_jars,food_containers,18
+paper,cardboard,17
+straws_cutlery,paper,17
+food_containers,disposable_cups,17
+tea_bags,metal_cans,15
+plastic_bottles,glass_bottles,15
+disposable_cups,food_containers,13
+plastic_bags,paper,13
+plastic_bags,clothing_shoes,13

@@ -1,0 +1,4 @@
+model,parameters,train_acc_mean,train_acc_std,val_acc_mean,val_acc_std,val_macro_f1_mean,val_macro_f1_std,test_acc_mean,test_acc_std,test_macro_f1_mean,test_macro_f1_std,test_default_acc_mean,test_default_acc_std,test_real_world_acc_mean,test_real_world_acc_std,ensemble_test_acc,ensemble_test_macro_f1,train_minutes_mean
+resnet18,11184207,99.33,0.52,80.02,0.05,78.97,0.34,78.04,0.68,76.8,0.89,82.56,0.44,73.34,1.11,79.93,78.62,58.7
+resnet34,21292367,99.47,0.49,81.7,0.49,80.74,0.67,79.4,1.45,78.18,1.56,83.5,0.97,75.13,1.99,80.36,79.23,69.2
+resnet50,23538767,99.05,0.32,83.18,0.46,82.01,0.43,82.27,0.43,81.24,0.46,86.05,0.44,78.35,1.01,84.5,83.55,125.5

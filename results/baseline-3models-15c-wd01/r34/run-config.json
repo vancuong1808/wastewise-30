@@ -1,0 +1,54 @@
+{
+  "dataset": "cunity/waste30-v2r3w",
+  "manifest": "dataset_v2r3w_manifest.csv",
+  "model": "resnet34",
+  "num_classes": 15,
+  "classes": [
+    "aerosol_cans",
+    "cardboard",
+    "clothing_shoes",
+    "disposable_cups",
+    "food_containers",
+    "food_waste",
+    "glass_bottles",
+    "glass_jars",
+    "metal_cans",
+    "paper",
+    "plastic_bags",
+    "plastic_bottles",
+    "plastic_detergent_bottles",
+    "straws_cutlery",
+    "tea_bags"
+  ],
+  "split_fingerprint": "66e614e382c1",
+  "train_seeds": [
+    42,
+    123,
+    777
+  ],
+  "epochs": 100,
+  "warmup_epochs": 5,
+  "patience": 20,
+  "batch_size": 128,
+  "lr": 0.001,
+  "weight_decay": 0.1,
+  "label_smoothing": 0.1,
+  "class_weighting": "sqrt_inv",
+  "ema_decay": 0.998,
+  "crop_scale": [
+    0.6,
+    1.0
+  ],
+  "random_erasing": 0.15,
+  "mean": [
+    0.45779685264663805,
+    0.45779685264663805,
+    0.45779685264663805
+  ],
+  "std": [
+    0.49821571066503956,
+    0.49821571066503956,
+    0.49821571066503956
+  ],
+  "gpus": 2
+}

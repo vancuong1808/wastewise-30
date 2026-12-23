@@ -1,0 +1,186 @@
+source,sample_index,label,path,visual_tag,reason
+clothing_cc0,0,clothing,package/external/clothing/03975.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,1,clothing,package/external/clothing/03802.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,2,clothing,package/external/clothing/03977.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,3,clothing,package/external/clothing/03925.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,4,clothing,package/external/clothing/03918.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,5,clothing,package/external/clothing/03790.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,6,clothing,package/external/clothing/03940.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,7,clothing,package/external/clothing/03659.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,8,clothing,package/external/clothing/03990.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,9,clothing,package/external/clothing/03680.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,10,clothing,package/external/clothing/03700.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,11,clothing,package/external/clothing/03815.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,12,clothing,package/external/clothing/03893.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,13,clothing,package/external/clothing/04017.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+clothing_cc0,14,clothing,package/external/clothing/03873.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons,0,aluminum_food_cans,package/external/aluminum_food_cans/00008.png,real_like,Real contextual photograph within a mixed source
+commons,1,aluminum_soda_cans,package/external/aluminum_soda_cans/00055.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons,2,cardboard_boxes,package/external/cardboard_boxes/00028.png,real_like,Real contextual photograph within a mixed source
+commons,3,coffee_grounds,package/external/coffee_grounds/00032.png,real_like,Real contextual photograph within a mixed source
+commons,4,paper_cups,package/external/paper_cups/00040.png,real_like,Real contextual photograph within a mixed source
+commons,5,plastic_food_containers,package/external/plastic_food_containers/00052.png,real_like,Real contextual photograph within a mixed source
+commons,6,steel_food_cans,package/external/steel_food_cans/00015.png,real_like,Real contextual photograph within a mixed source
+commons,7,styrofoam_cups,package/external/styrofoam_cups/00044.png,real_like,Real contextual photograph within a mixed source
+commons,8,styrofoam_food_containers,package/external/styrofoam_food_containers/00001.png,real_like,Real contextual photograph within a mixed source
+commons,9,tea_bags,package/external/tea_bags/00020.png,real_like,Real contextual photograph within a mixed source
+commons,10,aluminum_soda_cans,package/external/aluminum_soda_cans/00027.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons,11,cardboard_boxes,package/external/cardboard_boxes/00018.png,real_like,Real contextual photograph within a mixed source
+commons,12,coffee_grounds,package/external/coffee_grounds/00005.png,real_like,Real contextual photograph within a mixed source
+commons,13,steel_food_cans,package/external/steel_food_cans/00050.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons,14,styrofoam_cups,package/external/styrofoam_cups/00051.png,real_like,Real contextual photograph within a mixed source
+commons_balance,0,aluminum_food_cans,package/external/aluminum_food_cans/01411.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,1,aluminum_soda_cans,package/external/aluminum_soda_cans/01367.png,real_like,Real contextual photograph within a mixed source
+commons_balance,2,cardboard_boxes,package/external/cardboard_boxes/01138.png,real_like,Real contextual photograph within a mixed source
+commons_balance,3,cardboard_packaging,package/external/cardboard_packaging/02629.png,real_like,Real contextual photograph within a mixed source
+commons_balance,4,clothing,package/external/clothing/02743.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,5,coffee_grounds,package/external/coffee_grounds/02918.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,6,glass_beverage_bottles,package/external/glass_beverage_bottles/04043.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,7,newspaper,package/external/newspaper/01385.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,8,office_paper,package/external/office_paper/01407.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,9,paper_cups,package/external/paper_cups/02470.png,real_like,Real contextual photograph within a mixed source
+commons_balance,10,plastic_cup_lids,package/external/plastic_cup_lids/02784.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,11,plastic_soda_bottles,package/external/plastic_soda_bottles/01453.png,real_like,Real contextual photograph within a mixed source
+commons_balance,12,plastic_trash_bags,package/external/plastic_trash_bags/02441.png,real_like,Real contextual photograph within a mixed source
+commons_balance,13,steel_food_cans,package/external/steel_food_cans/01433.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_balance,14,styrofoam_cups,package/external/styrofoam_cups/02529.png,real_like,Real contextual photograph within a mixed source
+commons_recovered,0,coffee_grounds,package/external/coffee_grounds/04089.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_recovered,1,coffee_grounds,package/external/coffee_grounds/04074.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_recovered,2,coffee_grounds,package/external/coffee_grounds/04079.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+commons_recovered,3,coffee_grounds,package/external/coffee_grounds/04053.png,real_like,Real contextual photograph within a mixed source
+commons_recovered,4,coffee_grounds,package/external/coffee_grounds/04050.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,0,clothing,package/external/clothing/00146.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,1,shoes,package/external/shoes/00107.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,2,clothing,package/external/clothing/00112.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,3,shoes,package/external/shoes/00129.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,4,clothing,package/external/clothing/00147.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,5,shoes,package/external/shoes/00075.png,real_like,Real contextual photograph within a mixed source
+garbage12,6,clothing,package/external/clothing/00139.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,7,shoes,package/external/shoes/00118.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,8,clothing,package/external/clothing/00138.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,9,shoes,package/external/shoes/00142.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,10,clothing,package/external/clothing/00102.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,11,shoes,package/external/shoes/00103.png,real_like,Real contextual photograph within a mixed source
+garbage12,12,clothing,package/external/clothing/00141.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+garbage12,13,shoes,package/external/shoes/00125.png,real_like,Real contextual photograph within a mixed source
+garbage12,14,clothing,package/external/clothing/00084.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,0,aerosol_cans,package/external/aerosol_cans/02880.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,1,aluminum_soda_cans,package/external/aluminum_soda_cans/02909.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,2,steel_food_cans,package/external/steel_food_cans/01529.png,real_like,Real contextual photograph within a mixed source
+openimages_balance,3,aerosol_cans,package/external/aerosol_cans/01548.png,real_like,Real contextual photograph within a mixed source
+openimages_balance,4,aluminum_soda_cans,package/external/aluminum_soda_cans/01586.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,5,steel_food_cans,package/external/steel_food_cans/02883.png,real_like,Real contextual photograph within a mixed source
+openimages_balance,6,aerosol_cans,package/external/aerosol_cans/01501.png,real_like,Real contextual photograph within a mixed source
+openimages_balance,7,aluminum_soda_cans,package/external/aluminum_soda_cans/01566.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,8,steel_food_cans,package/external/steel_food_cans/01523.png,real_like,Real contextual photograph within a mixed source
+openimages_balance,9,aluminum_soda_cans,package/external/aluminum_soda_cans/01526.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,10,steel_food_cans,package/external/steel_food_cans/02879.png,real_like,Real contextual photograph within a mixed source
+openimages_balance,11,aluminum_soda_cans,package/external/aluminum_soda_cans/02840.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,12,steel_food_cans,package/external/steel_food_cans/02842.png,real_like,Real contextual photograph within a mixed source
+openimages_balance,13,aluminum_soda_cans,package/external/aluminum_soda_cans/01578.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_balance,14,steel_food_cans,package/external/steel_food_cans/02893.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,0,cardboard_boxes,package/external/cardboard_boxes/03455.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_labels,1,cardboard_packaging,package/external/cardboard_packaging/03452.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_labels,2,glass_beverage_bottles,package/external/glass_beverage_bottles/03162.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_labels,3,glass_cosmetic_containers,package/external/glass_cosmetic_containers/03182.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_labels,4,glass_food_jars,package/external/glass_food_jars/03078.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,5,magazines,package/external/magazines/03250.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_labels,6,newspaper,package/external/newspaper/03038.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,7,office_paper,package/external/office_paper/03362.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_labels,8,paper_cups,package/external/paper_cups/03380.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,9,plastic_shopping_bags,package/external/plastic_shopping_bags/03490.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,10,plastic_straws,package/external/plastic_straws/02954.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,11,tea_bags,package/external/tea_bags/03520.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,12,cardboard_boxes,package/external/cardboard_boxes/03450.png,real_like,Real contextual photograph within a mixed source
+openimages_labels,13,glass_beverage_bottles,package/external/glass_beverage_bottles/03014.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+openimages_labels,14,glass_cosmetic_containers,package/external/glass_cosmetic_containers/03056.png,real_like,Real contextual photograph within a mixed source
+phenomsg,0,coffee_grounds,package/external/coffee_grounds/00228.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+phenomsg,1,eggshells,package/external/eggshells/00204.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+phenomsg,2,food_waste,package/external/food_waste/00191.png,real_like,Real contextual photograph within a mixed source
+phenomsg,3,styrofoam_cups,package/external/styrofoam_cups/00158.png,real_like,Real contextual photograph within a mixed source
+phenomsg,4,styrofoam_food_containers,package/external/styrofoam_food_containers/00221.png,real_like,Real contextual photograph within a mixed source
+phenomsg,5,coffee_grounds,package/external/coffee_grounds/00202.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+phenomsg,6,eggshells,package/external/eggshells/00166.png,real_like,Real contextual photograph within a mixed source
+phenomsg,7,food_waste,package/external/food_waste/00226.png,real_like,Real contextual photograph within a mixed source
+phenomsg,8,styrofoam_food_containers,package/external/styrofoam_food_containers/00157.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+phenomsg,9,coffee_grounds,package/external/coffee_grounds/00222.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+phenomsg,10,eggshells,package/external/eggshells/00220.png,real_like,Real contextual photograph within a mixed source
+phenomsg,11,food_waste,package/external/food_waste/00235.png,real_like,Real contextual photograph within a mixed source
+phenomsg,12,styrofoam_food_containers,package/external/styrofoam_food_containers/00234.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+phenomsg,13,coffee_grounds,package/external/coffee_grounds/00185.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+phenomsg,14,eggshells,package/external/eggshells/00213.png,real_like,Real contextual photograph within a mixed source
+realwaste,0,cardboard_boxes,package/external/cardboard_boxes/00300.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,1,cardboard_packaging,package/external/cardboard_packaging/00330.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,2,eggshells,package/external/eggshells/00339.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,3,food_waste,package/external/food_waste/00338.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,4,cardboard_boxes,package/external/cardboard_boxes/00294.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,5,cardboard_packaging,package/external/cardboard_packaging/00272.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,6,eggshells,package/external/eggshells/00354.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,7,food_waste,package/external/food_waste/00239.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,8,cardboard_boxes,package/external/cardboard_boxes/00298.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,9,cardboard_packaging,package/external/cardboard_packaging/00351.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,10,eggshells,package/external/eggshells/00340.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,11,food_waste,package/external/food_waste/00268.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,12,cardboard_boxes,package/external/cardboard_boxes/00292.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,13,cardboard_packaging,package/external/cardboard_packaging/00346.png,real_like,Used waste / surrounding ground or household context visible
+realwaste,14,eggshells,package/external/eggshells/00262.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,0,aluminum_food_cans,package/external/aluminum_food_cans/01786.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,1,cardboard_boxes,package/external/cardboard_boxes/01590.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,2,cardboard_packaging,package/external/cardboard_packaging/01661.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,3,clothing,package/external/clothing/02378.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,4,magazines,package/external/magazines/01870.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,5,newspaper,package/external/newspaper/01860.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,6,office_paper,package/external/office_paper/01926.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,7,paper_cups,package/external/paper_cups/02138.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,8,plastic_cup_lids,package/external/plastic_cup_lids/02100.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,9,plastic_detergent_bottles,package/external/plastic_detergent_bottles/02080.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,10,plastic_food_containers,package/external/plastic_food_containers/02155.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,11,plastic_shopping_bags,package/external/plastic_shopping_bags/02031.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,12,plastic_soda_bottles,package/external/plastic_soda_bottles/02105.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,13,plastic_trash_bags,package/external/plastic_trash_bags/02238.png,real_like,Used waste / surrounding ground or household context visible
+realwaste_balance,14,plastic_water_bottles,package/external/plastic_water_bottles/02321.png,real_like,Used waste / surrounding ground or household context visible
+taco,0,aluminum_soda_cans,package/external/aluminum_soda_cans/00616.png,real_like,Used waste / surrounding ground or household context visible
+taco,1,cardboard_boxes,package/external/cardboard_boxes/00648.png,real_like,Used waste / surrounding ground or household context visible
+taco,2,cardboard_packaging,package/external/cardboard_packaging/00415.png,real_like,Used waste / surrounding ground or household context visible
+taco,3,disposable_plastic_cutlery,package/external/disposable_plastic_cutlery/00552.png,real_like,Used waste / surrounding ground or household context visible
+taco,4,food_waste,package/external/food_waste/00399.png,real_like,Used waste / surrounding ground or household context visible
+taco,5,glass_beverage_bottles,package/external/glass_beverage_bottles/00414.png,real_like,Used waste / surrounding ground or household context visible
+taco,6,glass_food_jars,package/external/glass_food_jars/00411.png,real_like,Used waste / surrounding ground or household context visible
+taco,7,magazines,package/external/magazines/00398.png,real_like,Used waste / surrounding ground or household context visible
+taco,8,paper_cups,package/external/paper_cups/00456.png,real_like,Used waste / surrounding ground or household context visible
+taco,9,plastic_cup_lids,package/external/plastic_cup_lids/00652.png,real_like,Used waste / surrounding ground or household context visible
+taco,10,plastic_detergent_bottles,package/external/plastic_detergent_bottles/00406.png,real_like,Used waste / surrounding ground or household context visible
+taco,11,plastic_food_containers,package/external/plastic_food_containers/00612.png,real_like,Used waste / surrounding ground or household context visible
+taco,12,plastic_shopping_bags,package/external/plastic_shopping_bags/00671.png,real_like,Used waste / surrounding ground or household context visible
+taco,13,plastic_straws,package/external/plastic_straws/00608.png,real_like,Used waste / surrounding ground or household context visible
+taco,14,plastic_trash_bags,package/external/plastic_trash_bags/00497.png,real_like,Used waste / surrounding ground or household context visible
+trashbox,0,aerosol_cans,package/external/aerosol_cans/01025.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+trashbox,1,aluminum_soda_cans,package/external/aluminum_soda_cans/00692.png,real_like,Real contextual photograph within a mixed source
+trashbox,2,cardboard_boxes,package/external/cardboard_boxes/00715.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+trashbox,3,cardboard_packaging,package/external/cardboard_packaging/00937.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+trashbox,4,glass_beverage_bottles,package/external/glass_beverage_bottles/00975.png,real_like,Real contextual photograph within a mixed source
+trashbox,5,glass_cosmetic_containers,package/external/glass_cosmetic_containers/00823.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+trashbox,6,glass_food_jars,package/external/glass_food_jars/00858.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+trashbox,7,magazines,package/external/magazines/00982.png,real_like,Real contextual photograph within a mixed source
+trashbox,8,newspaper,package/external/newspaper/00751.png,real_like,Real contextual photograph within a mixed source
+trashbox,9,office_paper,package/external/office_paper/00995.png,real_like,Real contextual photograph within a mixed source
+trashbox,10,paper_cups,package/external/paper_cups/00907.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+trashbox,11,plastic_food_containers,package/external/plastic_food_containers/00894.png,real_like,Real contextual photograph within a mixed source
+trashbox,12,plastic_soda_bottles,package/external/plastic_soda_bottles/00908.png,real_like,Real contextual photograph within a mixed source
+trashbox,13,plastic_water_bottles,package/external/plastic_water_bottles/00761.png,real_like,Real contextual photograph within a mixed source
+trashbox,14,aerosol_cans,package/external/aerosol_cans/00878.png,studio_like,"Clean/simple background, isolated product, flat page or tight object crop with limited scene"
+warp,0,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01068.png,real_like,Used waste / surrounding ground or household context visible
+warp,1,plastic_soda_bottles,package/external/plastic_soda_bottles/01066.png,real_like,Used waste / surrounding ground or household context visible
+warp,2,plastic_water_bottles,package/external/plastic_water_bottles/01056.png,real_like,Used waste / surrounding ground or household context visible
+warp,3,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01058.png,real_like,Used waste / surrounding ground or household context visible
+warp,4,plastic_soda_bottles,package/external/plastic_soda_bottles/01045.png,real_like,Used waste / surrounding ground or household context visible
+warp,5,plastic_water_bottles,package/external/plastic_water_bottles/01039.png,real_like,Used waste / surrounding ground or household context visible
+warp,6,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01065.png,real_like,Used waste / surrounding ground or household context visible
+warp,7,plastic_soda_bottles,package/external/plastic_soda_bottles/01044.png,real_like,Used waste / surrounding ground or household context visible
+warp,8,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01057.png,real_like,Used waste / surrounding ground or household context visible
+warp,9,plastic_soda_bottles,package/external/plastic_soda_bottles/01064.png,real_like,Used waste / surrounding ground or household context visible
+warp,10,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01053.png,real_like,Used waste / surrounding ground or household context visible
+warp,11,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01041.png,real_like,Used waste / surrounding ground or household context visible
+warp,12,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01063.png,real_like,Used waste / surrounding ground or household context visible
+warp,13,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01054.png,real_like,Used waste / surrounding ground or household context visible
+warp,14,plastic_detergent_bottles,package/external/plastic_detergent_bottles/01061.png,real_like,Used waste / surrounding ground or household context visible

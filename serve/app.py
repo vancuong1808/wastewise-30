@@ -4,6 +4,7 @@
     python serve/app.py --host 0.0.0.0  # reachable from a phone on the same Wi-Fi
 """
 import argparse
+from contextlib import asynccontextmanager
 import io
 import sys
 from pathlib import Path
@@ -19,15 +20,18 @@ from inference import Classifier  # noqa: E402
 
 MAX_BYTES = 10 * 1024 * 1024
 STATIC = Path(__file__).resolve().parent / "static"
-app = FastAPI(title="WasteWise-30 demo", docs_url="/docs")
 classifier: Classifier | None = None
 
 
-@app.on_event("startup")
-def load_model():
+@asynccontextmanager
+async def lifespan(_app):
     global classifier
     torch.set_num_threads(4)
     classifier = Classifier()
+    yield
+
+
+app = FastAPI(title="WasteWise-30 demo", docs_url="/docs", lifespan=lifespan)
 
 
 @app.get("/")

@@ -1,0 +1,11 @@
+true,predicted,count
+plastic,paper_cardboard,34
+plastic,clothes_shoes,21
+plastic,organic,21
+paper_cardboard,plastic,19
+plastic,glass,18
+organic,paper_cardboard,13
+plastic,metal,11
+organic,plastic,9
+metal,plastic,9
+glass,paper_cardboard,8

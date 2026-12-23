@@ -1,0 +1,16 @@
+label15,ten_tieng_viet,lop_goc_30
+tea_bags,Túi trà,tea_bags
+aerosol_cans,Bình xịt (bình khí),aerosol_cans
+plastic_detergent_bottles,Chai nhựa nước giặt/nước tẩy,plastic_detergent_bottles
+straws_cutlery,Ống hút và dao muỗng nĩa dùng một lần,"plastic_straws, disposable_plastic_cutlery"
+plastic_bags,Túi nhựa (túi đi chợ và túi rác),"plastic_shopping_bags, plastic_trash_bags"
+plastic_bottles,Chai nhựa (nước ngọt và nước lọc),"plastic_soda_bottles, plastic_water_bottles"
+disposable_cups,Cốc dùng một lần (giấy hoặc xốp),"paper_cups, styrofoam_cups"
+food_waste,"Hữu cơ: thức ăn thừa, vỏ trứng, bã cà phê","food_waste, eggshells, coffee_grounds"
+cardboard,Bìa các-tông (hộp và bao bì),"cardboard_boxes, cardboard_packaging"
+metal_cans,Lon kim loại (nhôm và thép),"aluminum_food_cans, aluminum_soda_cans, steel_food_cans"
+glass_bottles,Chai thủy tinh đồ uống,glass_beverage_bottles
+glass_jars,Lọ thủy tinh (lọ thực phẩm và mỹ phẩm),"glass_food_jars, glass_cosmetic_containers"
+food_containers,Hộp đựng thức ăn và nắp cốc (nhựa hoặc xốp),"plastic_food_containers, styrofoam_food_containers, plastic_cup_lids"
+clothing_shoes,Quần áo và giày dép,"clothing, shoes"
+paper,"Giấy (báo, tạp chí, giấy văn phòng)","newspaper, magazines, office_paper"

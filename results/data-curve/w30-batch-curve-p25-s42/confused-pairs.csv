@@ -1,0 +1,11 @@
+true,predicted,count
+shoes,coffee_grounds,10
+cardboard_packaging,cardboard_boxes,9
+plastic_food_containers,plastic_cup_lids,6
+tea_bags,eggshells,6
+aluminum_food_cans,steel_food_cans,6
+plastic_cup_lids,styrofoam_food_containers,6
+plastic_trash_bags,plastic_shopping_bags,5
+plastic_cup_lids,plastic_food_containers,5
+food_waste,eggshells,5
+styrofoam_food_containers,plastic_food_containers,5

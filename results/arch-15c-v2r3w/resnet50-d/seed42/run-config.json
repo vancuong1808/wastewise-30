@@ -1,0 +1,198 @@
+{
+  "manifest": "/content/waste30-clean/manifest.csv",
+  "v2_manifest": "/content/waste30-clean/dataset_v2r3w_manifest.csv",
+  "labels_mode": 15,
+  "train_extras": [
+    "external",
+    "stylized",
+    "worn",
+    "restored"
+  ],
+  "train_sources": "full",
+  "external_source_groups": {
+    "clothing_cc0": "studio_like",
+    "commons": "studio_like",
+    "commons_balance": "studio_like",
+    "commons_recovered": "studio_like",
+    "garbage12": "studio_like",
+    "openimages_balance": "studio_like",
+    "openimages_labels": "studio_like",
+    "phenomsg": "studio_like",
+    "realwaste": "real_like",
+    "realwaste_balance": "real_like",
+    "taco": "real_like",
+    "trashbox": "studio_like",
+    "warp": "real_like"
+  },
+  "train_fraction": 1.0,
+  "subset_seeds": [
+    42
+  ],
+  "subset_rounding": "floor_per_class_min1",
+  "hier": false,
+  "hier_lambda": 0.5,
+  "class_groups": {
+    "aerosol_cans": "metal",
+    "aluminum_food_cans": "metal",
+    "aluminum_soda_cans": "metal",
+    "cardboard_boxes": "cardboard",
+    "cardboard_packaging": "cardboard",
+    "clothing": "clothes_shoes",
+    "coffee_grounds": "organic",
+    "disposable_plastic_cutlery": "plastic",
+    "eggshells": "organic",
+    "food_waste": "organic",
+    "glass_beverage_bottles": "glass",
+    "glass_cosmetic_containers": "glass",
+    "glass_food_jars": "glass",
+    "magazines": "paper",
+    "newspaper": "paper",
+    "office_paper": "paper",
+    "paper_cups": "paper",
+    "plastic_cup_lids": "plastic",
+    "plastic_detergent_bottles": "plastic",
+    "plastic_food_containers": "plastic",
+    "plastic_shopping_bags": "plastic",
+    "plastic_soda_bottles": "plastic",
+    "plastic_straws": "plastic",
+    "plastic_trash_bags": "plastic",
+    "plastic_water_bottles": "plastic",
+    "shoes": "clothes_shoes",
+    "steel_food_cans": "metal",
+    "styrofoam_cups": "styrofoam",
+    "styrofoam_food_containers": "styrofoam",
+    "tea_bags": "organic"
+  },
+  "group_names": [
+    "aerosol_cans",
+    "cardboard",
+    "clothing_shoes",
+    "disposable_cups",
+    "food_containers",
+    "food_waste",
+    "glass_bottles",
+    "glass_jars",
+    "metal_cans",
+    "paper",
+    "plastic_bags",
+    "plastic_bottles",
+    "plastic_detergent_bottles",
+    "straws_cutlery",
+    "tea_bags"
+  ],
+  "selected_train_sizes": {
+    "resnet50": 10335
+  },
+  "class_weighting": "sqrt_inv",
+  "stage": "benchmark",
+  "variants": {
+    "resnet50": [
+      "resnet50",
+      [
+        "external",
+        "stylized",
+        "worn",
+        "restored"
+      ]
+    ]
+  },
+  "classes": [
+    "aerosol_cans",
+    "cardboard",
+    "clothing_shoes",
+    "disposable_cups",
+    "food_containers",
+    "food_waste",
+    "glass_bottles",
+    "glass_jars",
+    "metal_cans",
+    "paper",
+    "plastic_bags",
+    "plastic_bottles",
+    "plastic_detergent_bottles",
+    "straws_cutlery",
+    "tea_bags"
+  ],
+  "split_seed": 42,
+  "split_ratios": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "split_fingerprint": "66e614e382c1",
+  "split_sizes": {
+    "train": 10335,
+    "val": 1193,
+    "test": 1181
+  },
+  "excluded": {
+    "exact_dup_same_label": 0
+  },
+  "near_dup_bits": 3,
+  "near_dup_pairs": 654,
+  "models": [
+    "resnet50"
+  ],
+  "train_seeds": [
+    42
+  ],
+  "epochs": 100,
+  "arch": [
+    "d"
+  ],
+  "drop_path_max": 0.1,
+  "model_drop_path": null,
+  "fc_dropout": 0.2,
+  "schedule": "cosine",
+  "sam": false,
+  "sam_rho": 0.05,
+  "sam_last_epochs": 20,
+  "mix": false,
+  "mixup_alpha": 0.2,
+  "cutmix_alpha": 1.0,
+  "phase_epochs": [
+    20,
+    60
+  ],
+  "one_cycle_up": 0.3,
+  "warmup_epochs": 5,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "weight_decay": 0.1,
+  "label_smoothing": 0.1,
+  "ema_decay": 0.998,
+  "crop_size": 224,
+  "crop_scale": [
+    0.6,
+    1.0
+  ],
+  "random_erasing": 0.15,
+  "mean": [
+    0.45779685264663805,
+    0.45779685264663805,
+    0.45779685264663805
+  ],
+  "std": [
+    0.49821571066503956,
+    0.49821571066503956,
+    0.49821571066503956
+  ],
+  "gpus": 1,
+  "smoke": false,
+  "patience": 20,
+  "platform": "colab-batch",
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "gpus": [
+      "Tesla T4"
+    ],
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0"
+  }
+}

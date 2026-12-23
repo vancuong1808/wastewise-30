@@ -141,6 +141,10 @@ Not yet checked:
 
 Architecture work (ResNet-D, SE/ECA, DropPath) should be trained with the 100-epoch recipe above and three seeds, so that the difference comes from the architecture only. Zero-init of the last BatchNorm in each block is already in the baseline.
 
+## 15-label benchmark (`waste30-v2r3w`)
+
+From 2026-12-20 the project moved to a 15-label problem (30 classes merged, `decisions/class_groups15.csv`) on `cunity/waste30-v2r3w` (10,335 train / 1,193 val / 1,181 test, same frozen val/test split `66e614e382c1`). With the same recipe (cosine 100 epochs, weight decay 0.1, 3 seeds) the chosen architecture **SE-ResNeXt-50-D (32x4d)** reaches **test accuracy 85.61 ± 0.22, test macro-F1 84.86 ± 0.18**, against 82.27 ± 0.43 / 81.24 ± 0.46 for the ResNet-50 baseline on the same split. Details, all architectures tried, McNemar tests and per-class F1: [`results-waste15-se-resnext-d.md`](results-waste15-se-resnext-d.md); raw files: `results/arch-15c-v2r3w/`.
+
 ## Files
 
 | Path | Content |

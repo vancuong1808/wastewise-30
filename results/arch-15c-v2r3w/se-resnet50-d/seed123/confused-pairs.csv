@@ -1,0 +1,11 @@
+true,predicted,count
+straws_cutlery,paper,8
+glass_jars,glass_bottles,5
+food_containers,disposable_cups,5
+plastic_bottles,glass_bottles,5
+glass_jars,food_containers,4
+paper,clothing_shoes,4
+tea_bags,cardboard,4
+metal_cans,paper,4
+tea_bags,paper,4
+aerosol_cans,clothing_shoes,3

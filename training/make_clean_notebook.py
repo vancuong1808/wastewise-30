@@ -555,7 +555,7 @@ sub(1, 'WEIGHT_DECAY = 0.05', 'WEIGHT_DECAY = float(os.environ.get("WASTE30_WD",
 sub(1, 'LR_FIND_EPOCHS, LR_FIND_MIN, LR_FIND_MAX = 2, 1e-6, 1e-2\n',
     'LR_FIND_EPOCHS, LR_FIND_MIN, LR_FIND_MAX = 2, 1e-6, 1e-2\n'
     'ARCH = frozenset(a.strip() for a in os.environ.get("WASTE30_ARCH", "").split(",") if a.strip())\n'
-    'assert ARCH <= {"d", "eca", "droppath", "dropout", "gem", "ms"}, ARCH\n'
+    'assert ARCH <= {"d", "eca", "se", "droppath", "dropout", "gem", "ms"}, ARCH\n'
     'DROP_PATH_MAX = float(os.environ.get("WASTE30_DROP_PATH", "0.1"))\n'
     'MODEL_DROP_PATH = float(os.environ["WASTE30_DROP_PATH"]) if "WASTE30_DROP_PATH" in os.environ else None\n'
     'FC_DROPOUT = 0.2\n'
@@ -572,7 +572,7 @@ sub(13, 'epochs=1 if SMOKE else EPOCHS,',
 
 arch_dir = Path(__file__).with_name("arch")
 model_sources = []
-for filename in ("resnet_parts.py", "regnety.py", "inceptionnext.py", "cvt.py", "__init__.py"):
+for filename in ("resnet_parts.py", "regnety.py", "inceptionnext.py", "cvt.py", "resnext.py", "res2net.py", "__init__.py"):
     source = (arch_dir / filename).read_text(encoding="utf-8")
     source = "\n".join(line for line in source.splitlines() if not line.startswith("from ."))
     model_sources.append(source)
@@ -585,5 +585,236 @@ for name in ARCHS:
     print(f"{name:<20} {sum(p.numel() for p in build_model(name).parameters()) / 1e6:6.2f}M tham số")
 ''')
 nb["metadata"]["kaggle"]["isInternetEnabled"] = False
+# Source ablation filters only variant_train; loading and the frozen split stay full.
+import csv
+groups_path = Path(__file__).resolve().parents[1] / "decisions/external_source_groups.csv"
+with groups_path.open(encoding="utf-8-sig", newline="") as stream:
+    source_rows = list(csv.DictReader(stream))
+source_groups = {r["source"]: r["group"] for r in source_rows}
+assert len(source_groups) == len(source_rows) == 13
+assert set(source_groups.values()) == {"real_like", "studio_like"}
+sub(1, 'STAGE = os.environ.get("WASTE30_STAGE", "benchmark")',
+    'TRAIN_SOURCES = os.environ.get("WASTE30_TRAIN_SOURCES", "full")\n'
+    'assert TRAIN_SOURCES in ("full", "core", "core+real", "core+studio"), TRAIN_SOURCES\n'
+    f'EXTERNAL_SOURCE_GROUPS = {source_groups!r}\n'
+    'STAGE = os.environ.get("WASTE30_STAGE", "benchmark")')
+sub(1, 'assert STAGE in ("ablation", "benchmark"), STAGE',
+    'assert STAGE in ("ablation", "benchmark"), STAGE\n'
+    'assert TRAIN_SOURCES == "full" or STAGE == "benchmark", "source selection requires benchmark stage"')
+sub(1, '+ ("-smoke" if SMOKE else "")',
+    '+ ("" if TRAIN_SOURCES == "full" else "-sources-" + TRAIN_SOURCES.replace("+", "-"))'
+    ' + ("-smoke" if SMOKE else "")')
+sub(8, '    return [i for i in splits["train"] if not train_only[i] or domains[i] in extras]',
+    '    eligible = [i for i in splits["train"] if not train_only[i] or domains[i] in extras]\n'
+    '    if TRAIN_SOURCES == "full":\n'
+    '        return eligible\n'
+    '    wanted = {"core": None, "core+real": "real_like", "core+studio": "studio_like"}[TRAIN_SOURCES]\n'
+    '    return [i for i in eligible if not train_only[i] or\n'
+    '            (wanted is not None and EXTERNAL_SOURCE_GROUPS.get(records[i]["source"]) == wanted)]')
+sub(13, 'manifest=str(manifest_path), train_extras=TRAIN_EXTRAS,',
+    'manifest=str(manifest_path), train_extras=TRAIN_EXTRAS,\n'
+    '    train_sources=TRAIN_SOURCES, external_source_groups=EXTERNAL_SOURCE_GROUPS,\n'
+    '    selected_train_sizes={name: len(variant_train(name)) for name in MODELS},')
+# Curve and hierarchy experiments keep the frozen split and model untouched.
+with (groups_path.parent / "class_groups.csv").open(encoding="utf-8-sig", newline="") as stream:
+    hierarchy_rows = list(csv.DictReader(stream))
+class_groups = {r["class"]: r["group"] for r in hierarchy_rows}
+assert len(class_groups) == len(hierarchy_rows) == 30 and len(set(class_groups.values())) == 8
+sub(1, 'TRAIN_SOURCES = os.environ.get("WASTE30_TRAIN_SOURCES", "full")',
+    'TRAIN_FRACTION = float(os.environ.get("WASTE30_TRAIN_FRACTION", "1.0"))\n'
+    'assert TRAIN_FRACTION in (0.25, 0.5, 0.75, 1.0)\n'
+    'HIER = os.environ.get("WASTE30_HIER", "0") == "1"\n'
+    'HIER_LAMBDA = float(os.environ.get("WASTE30_HIER_LAMBDA", "0.5"))\n'
+    'assert math.isfinite(HIER_LAMBDA) and HIER_LAMBDA >= 0\n'
+    f'CLASS_GROUPS = {class_groups!r}\n'
+    'TRAIN_SOURCES = os.environ.get("WASTE30_TRAIN_SOURCES", "full")')
+sub(1, 'assert TRAIN_SOURCES in ("full", "core", "core+real", "core+studio"), TRAIN_SOURCES',
+    'assert TRAIN_SOURCES in ("full", "core", "core+real", "core+studio"), TRAIN_SOURCES\n'
+    'assert TRAIN_FRACTION == 1 or TRAIN_SOURCES == "full", "fraction experiments require full sources"')
+sub(1, '+ ("-smoke" if SMOKE else "")',
+    '+ ("" if TRAIN_FRACTION == 1 else "-fraction-" + format(TRAIN_FRACTION, ".2g"))'
+    ' + ("-hier-" + format(HIER_LAMBDA, ".2g") if HIER else "")'
+    ' + ("-smoke" if SMOKE else "")')
+put(8, (Path(__file__).with_name("experiment_helpers.py").read_text(encoding="utf-8") +
+    '\nACTIVE_TRAIN_SEED = TRAIN_SEEDS[0]\n'
+    'assert set(CLASS_GROUPS) == set(classes)\n'
+    'GROUP_NAMES = sorted(set(CLASS_GROUPS.values()))\n'
+    'CLASS_TO_GROUP = [GROUP_NAMES.index(CLASS_GROUPS[c]) for c in classes]\n'
+    'assert not HIER or not MIX, "hierarchy requires hard labels"\n\n' + get(8)))
+sub(8, 'def variant_train(label):', 'def variant_train(label, seed=None):')
+sub(8, '        return eligible',
+    '        return stratified_subset(eligible, labels, [r["rel"] for r in records], TRAIN_FRACTION,\n'
+    '                                 ACTIVE_TRAIN_SEED if seed is None else seed)')
+sub(8, 'def loaders(seed, train_indices):\n',
+    'def loaders(seed, train_indices):\n'
+    '    evaluation_indices = train_eval_indices if TRAIN_FRACTION == 1 else sorted(\n'
+    '        random.Random(seed).sample(train_indices, min(len(train_indices), len(splits["val"]))))\n')
+sub(8, '"train_eval": make(train_eval_indices, eval_transform, False),',
+    '"train_eval": make(evaluation_indices, eval_transform, False),')
+sub(12, '    return {\n        "accuracy":', '    scores = {\n        "accuracy":')
+sub(12, '    }, confusion',
+    '    }\n    if HIER:\n        scores.update(hierarchy_metrics(logits, targets, CLASS_TO_GROUP))\n'
+    '    return scores, confusion')
+sub(12, '                                    label_smoothing=LABEL_SMOOTHING)\n',
+    '                                    label_smoothing=LABEL_SMOOTHING)\n'
+    '    if HIER:\n'
+    '        criterion = HierarchicalLoss(criterion, CLASS_TO_GROUP, HIER_LAMBDA, LABEL_SMOOTHING).to(device)\n')
+sub(12, '    for slice_name, mask in (("", None),',
+    '    if HIER:\n'
+    '        for key in ("group_accuracy", "mapped_top1_group_accuracy", "within_group_errors", "between_group_errors"):\n'
+    '            row["val_" + key] = history[best[1] - 1]["val_" + key]\n'
+    '    for slice_name, mask in (("", None),')
+sub(13, '    train_sources=TRAIN_SOURCES, external_source_groups=EXTERNAL_SOURCE_GROUPS,',
+    '    train_sources=TRAIN_SOURCES, external_source_groups=EXTERNAL_SOURCE_GROUPS,\n'
+    '    train_fraction=TRAIN_FRACTION, subset_seeds=list(seeds), subset_rounding="floor_per_class_min1",\n'
+    '    hier=HIER, hier_lambda=HIER_LAMBDA, class_groups=CLASS_GROUPS, group_names=GROUP_NAMES,')
+sub(13, 'for seed in seeds:\n    for name in MODELS:',
+    'for seed in seeds:\n'
+    '    ACTIVE_TRAIN_SEED = seed\n'
+    '    for name in MODELS:\n'
+    '        if TRAIN_FRACTION != 1 or HIER:\n'
+    '            selected = variant_train(name)\n'
+    '            counts = np.bincount(labels[selected], minlength=NUM_CLASSES)\n'
+    '            print("SELECTED_TRAIN", seed, len(selected), dict(zip(classes, counts.tolist())), flush=True)\n'
+    '            selection = [dict(path=records[i]["rel"], **{"class":classes[labels[i]]},\n'
+    '                              domain=domains[i], source=records[i]["source"]) for i in selected]\n'
+    '            write_csv(out / "selected-train.csv", selection)\n'
+    '            write_csv(out / f"selected-train-{name}-seed{seed}.csv", selection)\n'
+    '            config["active_subset_seed"] = seed\n'
+    '            config["selected_train_sizes"] = {n:len(variant_train(n)) for n in MODELS}\n'
+    '            (out / "run-config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")')
+
+# ---- 15-class mode (WASTE30_LABELS=15 + WASTE30_V2_MANIFEST); default 30-class stays identical ----
+with (groups_path.parent / "class_groups15.csv").open(encoding="utf-8-sig", newline="") as stream:
+    g15_rows = list(csv.DictReader(stream))
+class_groups15 = {r["class"]: r["label15"] for r in g15_rows}
+labels15_names = sorted(set(class_groups15.values()))
+assert len(class_groups15) == 30 and len(labels15_names) == 15
+
+sub(1, 'NUM_CLASSES = 30',
+    'LABELS_MODE = int(os.environ.get("WASTE30_LABELS", "30"))\n'
+    'assert LABELS_MODE in (30, 15), LABELS_MODE\n'
+    'assert LABELS_MODE == 30 or not HIER, "WASTE30_HIER only applies to 30-class mode"\n'
+    'DATASET_V2_MANIFEST = os.environ.get("WASTE30_V2_MANIFEST")\n'
+    f'CLASS_GROUPS15 = {class_groups15!r}\n'
+    f'LABELS15_NAMES = {labels15_names!r}\n'
+    'NUM_CLASSES = 15 if LABELS_MODE == 15 else 30')
+sub(1, '+ ("-smoke" if SMOKE else "")',
+    '+ ("-l15" if LABELS_MODE == 15 else "") + ("-smoke" if SMOKE else "")')
+
+# Cell 3: keep loading 30-class core/package intact so Cell 5 (split) stays byte-for-byte identical.
+sub(3, 'return len(class_dirs) == NUM_CLASSES and all(',
+    'return len(class_dirs) == 30 and all(')
+sub(3, 'assert len(classes) == NUM_CLASSES, len(classes)',
+    'assert len(classes) == 30, len(classes)')
+
+# Cell 8: when LABELS_MODE == 15, remap val/test 30->15 and replace train with dataset_v2_manifest.csv.
+v2_cell8_block = '''
+v2_manifest_path = None
+if LABELS_MODE == 15:
+    if DATASET_V2_MANIFEST:
+        v2_manifest_path = Path(DATASET_V2_MANIFEST)
+    else:
+        for _cand in (manifest_path.parent / "dataset_v2_manifest.csv",
+                      manifest_path.parent.parent / "dataset_v2_manifest.csv",
+                      Path("decisions/dataset_v2_manifest.csv"),
+                      Path("../decisions/dataset_v2_manifest.csv")):
+            if _cand.is_file():
+                v2_manifest_path = _cand
+                break
+    assert v2_manifest_path is not None and v2_manifest_path.is_file(), (
+        "WASTE30_LABELS=15 requires WASTE30_V2_MANIFEST or decisions/dataset_v2_manifest.csv")
+    classes30 = list(classes)
+    classes = list(LABELS15_NAMES)
+    class_index = {name: i for i, name in enumerate(classes)}
+    _map30to15 = np.array([class_index[CLASS_GROUPS15[c]] for c in classes30], dtype=labels.dtype)
+    labels = _map30to15[labels]
+    for _r in records:
+        _r["label"] = int(_map30to15[_r["label"]])
+    with v2_manifest_path.open(encoding="utf-8-sig", newline="") as _stream:
+        _v2_rows = [r for r in csv.DictReader(_stream) if r.get("split", "train") == "train"]
+    _rel_to_idx = {r["rel"]: i for i, r in enumerate(records)}
+    _held_rels = {records[i]["rel"] for i in splits["val"] + splits["test"]}
+    _held_shas = {records[i]["sha"] for i in splits["val"] + splits["test"]}
+    if SMOKE:
+        _per15 = Counter()
+        _v2_rows = [r for r in _v2_rows
+                    if (r.get("canonical_path") or r.get("path") or "").replace("\\\\", "/") not in _held_rels
+                    and (_per15.update([r["label15"]]) or _per15[r["label15"]] <= 12)]
+        splits["val"] = splits["val"][:45]
+        splits["test"] = splits["test"][:45]
+    _v2_train = []
+    _new_rows = []
+    for _r in _v2_rows:
+        _cp = (_r.get("canonical_path") or _r.get("path") or "").replace("\\\\", "/")
+        assert _cp not in _held_rels, f"v2 train overlaps held-out path: {_cp}"
+        if _cp in _rel_to_idx:
+            _idx = _rel_to_idx[_cp]
+            assert records[_idx]["label"] == class_index[_r["label15"]], (_cp, _r["label15"])
+            _v2_train.append(_idx)
+        else:
+            _new_rows.append((_r, _cp))
+    if _new_rows:
+        def _resolve_v2(row, cp):
+            rel = cp.removeprefix("package/")
+            for base in (manifest_path.parent, v2_manifest_path.parent, v2_manifest_path.parent / "package"):
+                for cand in (base / cp, base / rel):
+                    if cand.is_file():
+                        return cand
+            for col in ("asset_path", "local_path", "path"):
+                val = (row.get(col) or "").strip()
+                if val and Path(val).is_file():
+                    return Path(val)
+            raise FileNotFoundError(f"Cannot resolve v2 image: {cp}")
+
+        _new_records = []
+        for _r, _cp in _new_rows:
+            _p = _resolve_v2(_r, _cp)
+            _new_records.append(dict(
+                path=_p, rel=_cp, label=class_index[_r["label15"]],
+                domain="external_v2", group=_r.get("parent_id") or _r.get("id") or _cp,
+                train_only=True, source=_r.get("source", "external_v2")))
+        _extra_imgs = np.empty((len(_new_records), NATIVE_SIZE, NATIVE_SIZE, 3), dtype=np.uint8)
+        with ThreadPoolExecutor(max_workers=min(16, (os.cpu_count() or 2) * 2)) as _pool:
+            for _k, (_px, _sz, _md, _dg, _dh) in enumerate(_pool.map(load, _new_records)):
+                assert _dg not in _held_shas, f"v2 train overlaps held-out sha: {_new_records[_k]['rel']}"
+                _extra_imgs[_k] = _px
+                _new_records[_k].update(size=_sz, mode=_md, sha=_dg, dhash=_dh)
+        _base_n = len(records)
+        images = np.concatenate([images, _extra_imgs], axis=0)
+        records.extend(_new_records)
+        labels = np.concatenate([labels, np.array([r["label"] for r in _new_records], dtype=labels.dtype)])
+        domains = np.concatenate([domains, np.array([r["domain"] for r in _new_records])])
+        train_only = np.concatenate([train_only, np.ones(len(_new_records), dtype=bool)])
+        _v2_train.extend(range(_base_n, len(records)))
+    splits["train"] = sorted(_v2_train)
+    assert not (set(splits["train"]) & (set(splits["val"]) | set(splits["test"])))
+    print(f"Chế độ 15 nhãn (v2): train={len(splits['train'])}, val={len(splits['val'])}, test={len(splits['test'])}, classes={len(classes)}, fingerprint={fingerprint}")
+'''
+
+sub(8, 'assert set(CLASS_GROUPS) == set(classes)\n'
+       'GROUP_NAMES = sorted(set(CLASS_GROUPS.values()))\n'
+       'CLASS_TO_GROUP = [GROUP_NAMES.index(CLASS_GROUPS[c]) for c in classes]',
+    v2_cell8_block + '\n'
+    'if LABELS_MODE == 30:\n'
+    '    assert set(CLASS_GROUPS) == set(classes)\n'
+    '    GROUP_NAMES = sorted(set(CLASS_GROUPS.values()))\n'
+    '    CLASS_TO_GROUP = [GROUP_NAMES.index(CLASS_GROUPS[c]) for c in classes]\n'
+    'else:\n'
+    '    GROUP_NAMES = list(classes)\n'
+    '    CLASS_TO_GROUP = list(range(NUM_CLASSES))')
+
+sub(8, '    eligible = [i for i in splits["train"] if not train_only[i] or domains[i] in extras]',
+    '    eligible = (list(splits["train"]) if globals().get("LABELS_MODE", 30) == 15 else\n'
+    '                [i for i in splits["train"] if not train_only[i] or domains[i] in extras])')
+
+sub(12, '    row.update({f"val_f1_{c}": val_f1[class_index[c]].item() for c in ("clothing", "newspaper")})',
+    '    _watch = ("clothing", "newspaper") if LABELS_MODE == 30 else ("clothing_shoes", "paper")\n'
+    '    row.update({f"val_f1_{c}": val_f1[class_index[c]].item() for c in _watch if c in class_index})')
+
+sub(13, '    manifest=str(manifest_path), train_extras=TRAIN_EXTRAS,',
+    '    manifest=str(manifest_path), v2_manifest=str(v2_manifest_path) if v2_manifest_path else None,\n'
+    '    labels_mode=LABELS_MODE, train_extras=TRAIN_EXTRAS,')
+
 json.dump(nb, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok")

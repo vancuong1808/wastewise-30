@@ -34,6 +34,20 @@ class ECA(nn.Module):
         return x * torch.sigmoid(y).to(x.dtype)[:, :, None, None]
 
 
+class SE(nn.Module):
+    # Squeeze-and-Excitation (Hu et al., 2018): GAP -> FC(c, c/16) -> ReLU -> FC(c/16, c) -> sigmoid
+    def __init__(self, channels, reduction=16):
+        super().__init__()
+        mid = max(4, (channels // reduction + 3) // 4 * 4)
+        self.fc1 = nn.Linear(channels, mid)
+        self.fc2 = nn.Linear(mid, channels)
+
+    def forward(self, x):
+        y = F.adaptive_avg_pool2d(x, 1).flatten(1)
+        y = torch.sigmoid(self.fc2(F.relu(self.fc1(y), inplace=True)))
+        return x * y[:, :, None, None]
+
+
 def drop_path(x, p, training):
     # Stochastic depth theo mẫu: bỏ cả nhánh residual của một ảnh với xác suất p, chia (1-p) khi giữ
     if p == 0.0 or not training:
@@ -90,13 +104,29 @@ class Bottleneck(nn.Module):
         self.shortcut = shortcut(in_channels, self.out_channels, stride, arch)
         self.last_bn = self.bn3
         self.eca = ECA(self.out_channels) if "eca" in arch else nn.Identity()
+        self.se = SE(self.out_channels) if "se" in arch else nn.Identity()
         self.drop_path_p = 0.0
 
     def forward(self, x):
         residual = self.relu(self.bn1(self.conv1(x)))
         residual = self.relu(self.bn2(self.conv2(residual)))
-        residual = drop_path(self.eca(self.bn3(self.conv3(residual))), self.drop_path_p, self.training)
+        residual = drop_path(self.se(self.eca(self.bn3(self.conv3(residual)))), self.drop_path_p, self.training)
         return self.relu(self.shortcut(x) + residual)
+
+
+class GroupedBottleneck(Bottleneck):
+    """ResNeXt 32x4d bottleneck (grouped 3x3) with the same arch flags (d shortcut, se, droppath) as Bottleneck."""
+
+    def __init__(self, in_channels, channels, stride=1, arch=(), groups=32, width_per_group=4):
+        super().__init__(in_channels, channels, stride, arch)
+        width = int(channels * (width_per_group / 64.0)) * groups
+        self.conv1 = nn.Conv2d(in_channels, width, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(width)
+        self.conv2 = nn.Conv2d(width, width, 3, stride=stride, padding=1, groups=groups, bias=False)
+        self.bn2 = nn.BatchNorm2d(width)
+        self.conv3 = nn.Conv2d(width, self.out_channels, 1, bias=False)
+        self.bn3 = nn.BatchNorm2d(self.out_channels)
+        self.last_bn = self.bn3
 
 
 class ResNet(nn.Module):

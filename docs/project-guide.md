@@ -248,6 +248,8 @@ Mọi mô hình được viết tay trong `training/arch/` và kiểm bằng `tr
 | Trạng thái, việc đang chờ, quyết định | [`progress.md`](progress.md) |
 | Kết quả từng lần chạy (CSV, ảnh, log) | `results/baseline-3models-wd01/` (baseline chính), `results/benchmark-80ep/`, `results/upgrade-resnet50/`, `results/arch-branches/`, `results/ablation-80ep/`, `results/flatness-resnet50/`, `results/analysis/` |
 | Phân tích lỗi | [`error-analysis.md`](error-analysis.md) |
+| Bộ 15 nhãn: kết quả kiến trúc chốt SE-ResNeXt-50-D | [`results-waste15-se-resnext-d.md`](results-waste15-se-resnext-d.md), `results/arch-15c-v2r3w/` |
+| Giải thích kiến trúc từ ResNet-18 tới SE-ResNeXt-50-D, có trích dẫn paper | [`architecture-explained.md`](architecture-explained.md) |
 | Code mô hình | `training/arch/` |
 | Sinh notebook Kaggle | `training/make_clean_notebook.py`, `training/make_kernels.py` |
 | Gộp kết quả 3 seed | `training/merge_benchmark.py` |

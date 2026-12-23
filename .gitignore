@@ -7,3 +7,6 @@ __pycache__/
 handoff/
 
 runs/
+
+# Model weights for the local web demo are not stored in git
+serve/models/

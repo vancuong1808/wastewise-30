@@ -1,0 +1,4 @@
+# Extra packages for the local web demo (on top of requirements.txt: torch, torchvision, pillow, numpy, pandas)
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9

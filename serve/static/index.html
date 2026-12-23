@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WasteWise-30 – Phân loại rác</title>
+<style>
+  :root { --bg:#f6f7f4; --card:#fff; --ink:#1f2a24; --muted:#66736b; --accent:#2f7d4f; --warn:#b26b00; --line:#dfe4de; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: .92rem; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 16px; }
+  #drop { border: 2px dashed var(--line); border-radius: 12px; padding: 28px 12px; text-align:center; cursor:pointer; color: var(--muted); }
+  #drop.over { border-color: var(--accent); background:#f0f8f3; }
+  #preview { display:none; width:100%; max-height: 340px; object-fit: contain; border-radius: 10px; margin-top: 14px; background:#eee; }
+  button, label.btn { background: var(--accent); color:#fff; border:0; padding: 10px 16px; border-radius: 10px; font-size: .95rem; cursor:pointer; display:inline-block; }
+  .row { display:flex; gap:10px; flex-wrap: wrap; justify-content:center; margin-top: 12px; }
+  .result { margin-top: 18px; display:none; }
+  .best { font-size: 1.35rem; font-weight: 650; }
+  .en { color: var(--muted); font-size:.85rem; }
+  .bar { height: 10px; background:#e8ece8; border-radius: 6px; overflow:hidden; margin: 4px 0 12px; }
+  .bar > i { display:block; height:100%; background: var(--accent); }
+  .item { display:flex; justify-content:space-between; gap:8px; }
+  .notice { background:#fff6e6; border:1px solid #f0d9a8; color: var(--warn); padding: 10px 12px; border-radius: 10px; margin-top: 12px; display:none; }
+  footer { color: var(--muted); font-size: .8rem; margin-top: 22px; line-height: 1.5; }
+  #err { color:#b3261e; margin-top: 12px; display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Phân loại rác sinh hoạt</h1>
+  <p class="sub">SE-ResNeXt-50-D (train từ đầu) · 15 nhóm · chạy hoàn toàn trên máy này</p>
+  <div class="card">
+    <div id="drop">Kéo thả ảnh vào đây hoặc bấm để chọn ảnh</div>
+    <input id="file" type="file" accept="image/*" hidden>
+    <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+    <div class="row">
+      <label class="btn" id="pick">Chọn ảnh</label>
+      <label class="btn" id="shoot">Chụp ảnh</label>
+    </div>
+    <img id="preview" alt="Ảnh đã chọn">
+    <div id="err"></div>
+    <div class="result" id="result">
+      <div class="best" id="best"></div>
+      <div class="en" id="bestEn"></div>
+      <div class="notice" id="notice">Mô hình không chắc chắn về ảnh này. Hãy thử chụp rõ hơn, gần hơn và chỉ một vật thể.</div>
+      <div id="list" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <footer>
+    Mô hình chỉ biết 15 nhóm rác dưới đây và luôn đoán một trong số đó, kể cả khi ảnh không phải rác.
+    Độ chính xác trên tập test cố định: khoảng 85% (ảnh studio ~89%, ảnh ngoài đời ~82%); nhóm dễ nhầm: túi trà, chai thủy tinh.
+    Dữ liệu huấn luyện gồm nguồn phi thương mại: chỉ dùng cho nghiên cứu, học tập.
+  </footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const drop = $("drop"), fileIn = $("file"), camIn = $("cam");
+drop.onclick = () => fileIn.click();
+$("pick").onclick = () => fileIn.click();
+$("shoot").onclick = () => camIn.click();
+["dragenter","dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => { if (ev.dataTransfer.files[0]) run(ev.dataTransfer.files[0]); });
+fileIn.onchange = () => fileIn.files[0] && run(fileIn.files[0]);
+camIn.onchange = () => camIn.files[0] && run(camIn.files[0]);
+
+async function run(file) {
+  $("err").style.display = "none"; $("result").style.display = "none";
+  const img = $("preview"); img.src = URL.createObjectURL(file); img.style.display = "block";
+  const form = new FormData(); form.append("file", file);
+  drop.textContent = "Đang phân tích…";
+  try {
+    const res = await fetch("/predict", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Lỗi không xác định");
+    show(data);
+  } catch (e) { $("err").textContent = e.message; $("err").style.display = "block"; }
+  drop.textContent = "Kéo thả ảnh khác vào đây hoặc bấm để chọn";
+}
+
+function show(data) {
+  const top = data.top;
+  $("best").textContent = top[0].name_vi + " · " + (top[0].probability * 100).toFixed(1) + "%";
+  $("bestEn").textContent = top[0].label;
+  $("notice").style.display = data.confident ? "none" : "block";
+  $("list").innerHTML = top.map(t =>
+    `<div class="item"><span>${t.name_vi}</span><span>${(t.probability * 100).toFixed(1)}%</span></div>` +
+    `<div class="bar"><i style="width:${(t.probability * 100).toFixed(1)}%"></i></div>`).join("");
+  $("result").style.display = "block";
+}
+</script>
+</body>
+</html>

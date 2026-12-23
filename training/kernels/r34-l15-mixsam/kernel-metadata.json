@@ -1,0 +1,16 @@
+{
+  "id": "cunity/waste30-arch-r34-l15-mixsam",
+  "title": "waste30-arch-r34-l15-mixsam",
+  "code_file": "nb.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "cunity/waste30-clean"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

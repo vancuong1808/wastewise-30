@@ -76,15 +76,18 @@ def main():
     (fixture / "colab-upload-parts.json").write_text(json.dumps([dict(name="test.zip", path="unused", md5="unused")]))
     name = "w30-batch-selftest"
     (fixture / 'colab-batch-selftest.json').write_text(json.dumps({'completed_seeds': {}}))
-    live, actions = False, []
+    live, actions, denied, sleeps = False, [], False, []
 
     def fake_cli(*args, **kwargs):
-        nonlocal live
+        nonlocal live, denied
         action = args[0]
         actions.append((action, args[2]))
         if action == "status":
             return (0, "IDLE") if live else (1, "Session not found")
         if action == "new":
+            if not denied:
+                denied = True
+                return 1, "Allocation refused (precondition failed)."
             live = True
             return 0, "READY"
         if action == "upload":
@@ -94,13 +97,15 @@ def main():
             return 0, "Stopped"
         raise AssertionError(args)
 
-    clock = types.SimpleNamespace(monotonic=time.monotonic, time=time.time, sleep=lambda _: None)
+    clock = types.SimpleNamespace(monotonic=time.monotonic, time=time.time, sleep=sleeps.append)
     with patch.object(batch, "HANDOFF", fixture), patch.object(batch, "JOBS", {
-        name: dict(model="resnet18", wd=.1, hours=2.5)
+        name: dict(model="resnet18", wd=.1, hours=2.5, artifact_dir=str(fixture/'alternate-artifacts'))
     }), patch.object(batch, "cli", fake_cli), patch.object(batch, "time", clock):
         batch.worker(name)
     state = json.loads((fixture / "colab-batch-selftest.json").read_text())
-    assert sum(a == "new" for a, _ in actions) == sum(a == "stop" for a, _ in actions) == 2
+    assert Path(state['local_dir']) == fixture/'alternate-artifacts'
+    assert sum(a == "new" for a, _ in actions) == 3
+    assert sum(a == "stop" for a, _ in actions) == 2 and 180 in sleeps
     assert all(n == name for _, n in actions) and state["stopped"] and not state["owned"]
     assert state["status"] == "failed" and len(state["errors"]) == 2
 

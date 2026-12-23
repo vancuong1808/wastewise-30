@@ -85,33 +85,59 @@ def pending_seeds(completed):
 
 def model_cells(name, seeds):
     job = JOBS[name]
-    nb = json.loads((ROOT / "training/waste30-clean-resnet.ipynb").read_text(encoding="utf-8"))
+    nb = json.loads((ROOT / job.get('notebook', "training/waste30-clean-resnet.ipynb")).read_text(encoding="utf-8"))
     cells = {i: "".join(c["source"]) for i, c in enumerate(nb["cells"]) if c["cell_type"] == "code"}
     config = cells[1]
     assert config.count("EPOCHS = 80\n") == 1 and config.count("PATIENCE = 20 ") == 1
     config = config.replace("EPOCHS = 80\n", "EPOCHS = 100\n")
-    env = dict(WASTE30_MODELS=job["model"], WASTE30_SEEDS=",".join(map(str, seeds)), WASTE30_ARCH="",
+    labels_mode = int(job.get("labels", 30))
+    arch = str(job.get("arch", ""))
+    expected_arch = sorted(a.strip() for a in arch.split(",") if a.strip())
+    schedule = job.get("schedule", "cosine")
+    sam = int(job.get("sam", 0))
+    mix = int(job.get("mix", 0))
+    env = dict(WASTE30_MODELS=job["model"], WASTE30_SEEDS=",".join(map(str, seeds)), WASTE30_ARCH=arch,
                WASTE30_STAGE="benchmark", WASTE30_LR="1e-3", WASTE30_WD=str(job["wd"]),
-               WASTE30_SCHEDULE="cosine", WASTE30_SAM="0", WASTE30_MIX="0", WASTE30_SMOKE="0")
+               WASTE30_SCHEDULE=schedule, WASTE30_SAM=str(sam), WASTE30_MIX=str(mix), WASTE30_SMOKE="0",
+               WASTE30_LABELS=str(labels_mode),
+               WASTE30_TRAIN_SOURCES=job.get('train_sources', 'full'),
+               WASTE30_TRAIN_FRACTION=str(job.get('train_fraction', 1.0)),
+               WASTE30_HIER=str(int(job.get('hier', False))),
+               WASTE30_HIER_LAMBDA=str(job.get('hier_lambda', 0.5)),
+               WASTE30_GROUP6_EXTRA=str(int(job.get('group6_extra', False))))
+    if job.get("v2_manifest"):
+        env["WASTE30_V2_MANIFEST"] = str(job["v2_manifest"])
     defaults = "os.environ.update(" + repr(env) + ")\nos.environ.pop('WASTE30_DROP_PATH', None)\n"
     config = config.replace("MANIFEST_PATH =", defaults + "MANIFEST_PATH =", 1)
+    out_suffix = "-cos100-es20" if schedule == "cosine" else "-tp80"
     config = config.replace('out.mkdir(parents=True, exist_ok=True)',
-        'out = Path("/content/w30-output") / (out.name + "-cos100-es20")\n'
+        f'out = Path("/content/w30-output") / (out.name + {out_suffix!r})\n'
         'out.mkdir(parents=True, exist_ok=True)\n'
         '(out / "environment.json").write_text(json.dumps(environment, indent=2), encoding="utf-8")')
     cells[1] = config
     cells[5] += '\nassert fingerprint == "66e614e382c1"\nassert {k:len(v) for k,v in splits.items()} == {"train":8071,"val":1193,"test":1181}\n'
     reference = json.loads((ROOT / "results/upgrade-resnet50/cosine100-seed42-123/run-config.json").read_text(encoding="utf-8"))
     cells[8] = cells[8].replace('workers = min(8, os.cpu_count() or 1) if kaggle else 0', 'workers = 4')
-    cells[8] += f'\nassert np.allclose(MEAN, {reference["mean"]!r}, atol=1e-7, rtol=0)\nassert np.allclose(STD, {reference["std"]!r}, atol=1e-7, rtol=0)\n'
+    if labels_mode == 15:
+        expected_train = job.get('train_images')
+        cells[8] += '\nassert len(classes) == 15 and fingerprint == "66e614e382c1"\nassert len(splits["val"]) == 1193 and len(splits["test"]) == 1181\nassert np.all(np.isfinite(MEAN)) and np.all(np.isfinite(STD))\n'
+        if expected_train is not None:
+            cells[8] += f'assert len(splits["train"]) == {expected_train}\n'
+    else:
+        cells[8] += f'\nassert np.allclose(MEAN, {reference["mean"]!r}, atol=1e-7, rtol=0)\nassert np.allclose(STD, {reference["std"]!r}, atol=1e-7, rtol=0)\n'
+    if 'train_sources' in job and labels_mode == 30:
+        cells[8] += f'\nassert len(variant_train({job["model"]!r})) == {job["train_images"]}\n'
+    if 'selected_sha256' in job:
+        cells[8] += (f'\nassert hashlib.sha256("\\n".join(sorted(records[i]["rel"] for i in variant_train({job["model"]!r}))).encode()).hexdigest() == {job["selected_sha256"]!r}\n')
     fit = cells[12]
     assert fit.count('    set_seed(seed)\n') == 1
     fit = fit.replace('    set_seed(seed)\n', '    set_seed(seed)\n    publish(seed, 0)\n')
     marker = '        if not (two_phase or SAM or MIX) and epoch - best[1] >= PATIENCE:'
     assert fit.count(marker) == 1
     cells[12] = fit.replace(marker, '        publish(seed, epoch, snapshot=(epoch == 1 or epoch % 5 == 0))\n' + marker)
-    cells[13] = ('assert EPOCHS == 100 and PATIENCE == 20 and not SMOKE and not ARCH\n'
-                 'assert SCHEDULE == "cosine" and not SAM and not MIX and BATCH_SIZE == 128\n' + cells[13])
+    cells[13] = (f'assert EPOCHS == 100 and PATIENCE == 20 and not SMOKE and sorted(ARCH) == {expected_arch!r}\n'
+                 f'assert SCHEDULE == {schedule!r} and SAM == {bool(sam)!r} and MIX == {bool(mix)!r} and BATCH_SIZE == 128\n'
+                 f'assert NUM_CLASSES == {labels_mode}\n' + cells[13])
     cells[13] = cells[13].replace('    gpus=n_gpus, smoke=SMOKE,',
         '    gpus=n_gpus, smoke=SMOKE, patience=PATIENCE, platform="colab-batch", environment=environment,')
     marker = '        write_csv(out / "history.csv", histories)\n'
@@ -196,11 +222,16 @@ def write_csv(path, rows):
             writer.writerows(rows)
 
 
-def validate_seed(folder, model, seed):
+def validate_seed(folder, model, seed, job=None):
     config = json.loads((folder / "run-config.json").read_text(encoding="utf-8"))
+    expected_arch = sorted(a.strip() for a in str((job or {}).get("arch", "")).split(",") if a.strip())
+    expected_sam = bool(int((job or {}).get("sam", 0)))
+    expected_mix = bool(int((job or {}).get("mix", 0)))
+    expected_schedule = (job or {}).get("schedule", "cosine")
     assert config["epochs"] == 100 and config["patience"] == 20 and not config["smoke"]
     assert config["split_fingerprint"] == "66e614e382c1"
-    assert not config["arch"] and not config["sam"] and not config["mix"]
+    assert sorted(config.get("arch", [])) == expected_arch
+    assert bool(config["sam"]) == expected_sam and bool(config["mix"]) == expected_mix
     assert config["weight_decay"] == 0.1 and config["label_smoothing"] == 0.1
     assert config["learning_rate"] == 1e-3 and config["batch_size"] == 128
     assert config["warmup_epochs"] == 5 and config["ema_decay"] == 0.998
@@ -209,7 +240,11 @@ def validate_seed(folder, model, seed):
     history = list(csv.DictReader((folder / f"history-{model}-seed{seed}.csv").open(encoding="utf-8")))
     stop, best = int(history[-1]["epoch"]), int(row["best_epoch"])
     assert [int(r["epoch"]) for r in history] == list(range(1, stop + 1))
-    assert 1 <= best <= stop <= 100 and (stop == 100 or stop - best >= 20)
+    if expected_schedule == "two_phase":
+        total_ep = sum(config.get("phase_epochs", (20, 60)))
+        assert stop == total_ep and 1 <= best <= stop
+    else:
+        assert 1 <= best <= stop <= 100 and (stop == 100 or stop - best >= 20)
     assert (folder / f"{model}-seed{seed}.pt").stat().st_size > 1_000_000
     assert len(list(csv.DictReader((folder / f"predictions-{model}-seed{seed}.csv").open(encoding="utf-8")))) == 1181
     return dict(row=row, epoch_stop=stop, source_dir=str(folder))
@@ -218,15 +253,51 @@ def validate_seed(folder, model, seed):
 def worker(name):
     assert name in JOBS and name.startswith("w30-batch-")
     job = JOBS[name]
-    local = ROOT / "runs" / ("colab-" + name)
+    def verify_seed(folder, seed):
+        custom = bool(job.get('arch') or job.get('schedule', 'cosine') != 'cosine' or job.get('sam') or job.get('mix'))
+        item = validate_seed(folder, job['model'], seed, job=job) if custom else validate_seed(folder, job['model'], seed)
+        if 'train_sources' in job:
+            config = json.loads((folder / 'run-config.json').read_text(encoding='utf-8'))
+            assert config['train_sources'] == job['train_sources']
+            assert int(item['row']['train_images']) == job['train_images']
+        if 'train_fraction' in job or 'hier' in job:
+            config = json.loads((folder / 'run-config.json').read_text(encoding='utf-8'))
+            assert config['train_fraction'] == job.get('train_fraction', 1.0)
+            assert config['hier'] == job.get('hier', False)
+            assert config['active_subset_seed'] == seed
+            if job.get('hier'):
+                assert config['hier_lambda'] == job['hier_lambda']
+                assert config['class_groups'] == job['class_groups']
+                assert 'test_group_accuracy' in item['row']
+            selected = list(csv.DictReader((folder / 'selected-train.csv').open(encoding='utf-8')))
+            assert len(selected) == job['train_images']
+            assert hashlib.sha256('\n'.join(sorted(r['path'] for r in selected)).encode()).hexdigest() == job['selected_sha256']
+        if job.get('group6'):
+            config = json.loads((folder/'run-config.json').read_text(encoding='utf-8'))
+            assert config['group6'] and config['group6_extra'] == job['group6_extra']
+            assert config['group6_mapping'] == job['group6_mapping'] and len(config['classes']) == 6
+            assert config['frozen_split_sizes'] == {'train':8071,'val':1193,'test':1181}
+            assert int(item['row']['steps_per_epoch']) == job['train_images']//128
+            assert int(item['row']['parameters']) == 23520326
+            assert config['extra_images'] == (4827 if job['group6_extra'] else 0)
+            assert config['extra_manifest_sha256'] == job['extra_manifest_sha256']
+            for label in config['classes']:assert 'test_f1_'+label in item['row'] and 'val_f1_'+label in item['row']
+        if job.get('labels', 30) == 15:
+            config = json.loads((folder / 'run-config.json').read_text(encoding='utf-8'))
+            assert config['labels_mode'] == 15 and len(config['classes']) == 15
+            if 'train_images' in job:
+                assert int(item['row']['train_images']) == job['train_images']
+        return item
+    local = Path(job.get('artifact_dir', ROOT / "runs" / ("colab-" + name)))
     local.mkdir(parents=True, exist_ok=True)
     state_path = HANDOFF / (name.replace("w30-", "colab-") + ".json")
     state = dict(name=name, **job, status="preparing", pid=os.getpid(), completed_seeds={},
                  owned=False, stopped=False, errors=[], local_dir=str(local))
+    old = {}
     if state_path.exists():
         old = json.loads(state_path.read_text(encoding="utf-8"))
         for seed, item in old.get("completed_seeds", {}).items():
-            state["completed_seeds"][seed] = validate_seed(Path(item["source_dir"]), job["model"], int(seed))
+            state["completed_seeds"][seed] = verify_seed(Path(item["source_dir"]), int(seed))
 
     def record(**changes):
         state.update(changes, updated=time.time())
@@ -244,6 +315,7 @@ def worker(name):
             record(stop_failed=True)
 
     parts = json.loads((HANDOFF / "colab-upload-parts.json").read_text(encoding="utf-8"))
+    parts += job.get('extra_parts', [])
     deadline = None
     process = None
 
@@ -264,8 +336,16 @@ def worker(name):
     prior = [int(p.name.split('-')[1]) for p in local.glob('attempt-*')
              if p.name.split('-')[1].isdigit()]
     attempt_base = max(prior, default=-1) + 1
-    for retry in range(2):
-        attempt = attempt_base + retry
+    if job.get('patient_infrastructure'):
+        attempt_base=max(attempt_base,int(old.get('attempt',-1))+1)
+    retry=0
+    while retry < 2:
+        attempt = attempt_base
+        attempt_base += 1
+        training_started=False
+        retry_infrastructure=False
+        if job.get('patient_infrastructure'):
+            deadline=None
         remaining = pending_seeds(state["completed_seeds"])
         if not remaining:
             record(status="completed", stopped=True)
@@ -273,7 +353,7 @@ def worker(name):
         record(attempt=attempt, remaining_seeds=remaining, status="allocating")
         output_dir = local / f"attempt-{attempt}" / f"cos100-es20-wd-{job['wd']}"
         last_snapshot = None
-        queue_end = time.monotonic() + 6 * 3600
+        queue_end = None if job.get('patient_infrastructure') else time.monotonic() + 6 * 3600
         try:
             code, output = cli("status", "-s", name, timeout=60)
             if code == 0:
@@ -285,26 +365,28 @@ def worker(name):
                     raise TimeoutError("Session safety budget expired before retry allocation")
                 code, output = cli("new", "-s", name, "--gpu", "T4", timeout=180)
                 if code == 0:
-                    record(owned=True, stopped=False, status="uploading", allocated_at=time.time())
+                    record(owned=True, stopped=False, status="uploading", allocated_at=time.time(), last_error=None)
                     if deadline is None:
                         deadline = time.monotonic() + job["hours"] * 3600
                         record(deadline_at=time.time() + job["hours"] * 3600)
                     break
-                if time.monotonic() >= queue_end:
+                if queue_end is not None and time.monotonic() >= queue_end:
                     raise TimeoutError("Could not allocate T4 within 6h queue budget")
-                if not re.search(r"quota|limit|too many|maximum|unavailable|resource|429|400", output, re.I):
+                if not re.search(r"quota|limit|too many|maximum|unavailable|resource|allocation refused|429|400", output, re.I):
                     raise RuntimeError("T4 allocation failed: " + output[-500:])
                 # Resource quotas can limit parallel T4s: queue without touching another session.
                 record(status="queued_for_t4", last_error=output[-500:])
                 time.sleep(180)
             def upload(part):
                 budget = min(900, max(1, deadline - time.monotonic()))
-                for retry in range(2):
+                for upload_retry in range(job.get('upload_attempts',2)):
                     code, output = cli("upload", "-s", name, part["path"], "/content/" + part["name"], timeout=budget)
                     if code == 0:
                         return part["name"]
+                    if upload_retry+1 < job.get('upload_attempts',2):
+                        time.sleep(min(120,10*2**upload_retry))
                 raise RuntimeError("Dataset upload failed: " + output[-300:])
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=job.get('upload_workers',2)) as pool:
                 for part in pool.map(upload, parts):
                     record(uploaded_part=part)
             script = build_script(name, remaining, attempt, parts)
@@ -312,6 +394,7 @@ def worker(name):
             with log_path.open("w", encoding="utf-8") as log:
                 process = subprocess.Popen([str(CLI_PYTHON), "-X", "utf8", str(HERE / "cli_adapter.py"), "exec", "-s", name,
                     "--timeout", "0", "-f", str(script)], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+                training_started=True
                 record(status="running", seed=remaining[0], epoch=0, cli_pid=process.pid, train_log=str(log_path))
                 last_heartbeat = time.monotonic()
                 while True:
@@ -330,7 +413,7 @@ def worker(name):
                             archive = local / f"seed-{seed}-a{attempt}.zip"
                             download(f"/content/w30-seed{seed}.zip", archive)
                             unpack(archive, output_dir)
-                            item = validate_seed(output_dir, job["model"], seed)
+                            item = verify_seed(output_dir, seed)
                             state["completed_seeds"][str(seed)] = item
                             write_csv(local / "results.csv", [state["completed_seeds"][str(s)]["row"] for s in SEEDS if str(s) in state["completed_seeds"]])
                             record(completed_seeds=state["completed_seeds"])
@@ -364,14 +447,21 @@ def worker(name):
                     time.sleep(30)
         except Exception as error:
             state["errors"].append(dict(attempt=attempt, message=redact(str(error))[-1000:], time=time.time()))
-            record(status="retrying" if retry == 0 else "failed")
-            if isinstance(error, TimeoutError) or (deadline and time.monotonic() >= deadline):
+            retry_infrastructure=bool(job.get('patient_infrastructure') and not training_started and
+                (str(error).startswith('Dataset upload failed:') or isinstance(error,TimeoutError)))
+            record(status='retrying_infrastructure' if retry_infrastructure else "retrying" if retry == 0 else "failed")
+            if not retry_infrastructure and (isinstance(error, TimeoutError) or (deadline and time.monotonic() >= deadline)):
                 record(status="timed_out")
                 return
         finally:
             stop_owned()
             kill_cli(process)
-        if retry == 0:
+        if retry_infrastructure:
+            record(status='waiting_infrastructure_retry',deadline_at=None)
+            time.sleep(180)
+            continue
+        retry += 1
+        if retry < 2:
             time.sleep(5)
 
 

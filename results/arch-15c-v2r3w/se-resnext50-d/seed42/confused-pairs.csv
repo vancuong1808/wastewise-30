@@ -1,0 +1,11 @@
+true,predicted,count
+food_containers,disposable_cups,6
+plastic_bottles,glass_bottles,6
+aerosol_cans,metal_cans,4
+paper,clothing_shoes,4
+paper,cardboard,4
+glass_jars,food_containers,4
+food_waste,cardboard,4
+food_waste,food_containers,4
+plastic_bags,food_waste,4
+straws_cutlery,paper,4

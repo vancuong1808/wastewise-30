@@ -1,0 +1,5 @@
+seed,vs,n_test,acc_se_resnext_d,acc_other,only_se_resnext_d_correct,only_other_correct,mcnemar_exact_p
+42,"resnet50 (this repo, same pipeline)",1181,0.8535,0.834,65,42,0.03294666029982695
+42,resnet50 (branch feat/waste15-v2r3w-baselines),1181,0.8535,0.8188,74,33,9.18202620626861e-05
+777,"resnet50 (this repo, same pipeline)",1181,0.8577,0.818,79,32,9.451045782408048e-06
+777,resnet50 (branch feat/waste15-v2r3w-baselines),1181,0.8577,0.8222,78,36,0.00010423670561637987

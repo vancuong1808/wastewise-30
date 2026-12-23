@@ -39,6 +39,10 @@ Protocol, ablation, training variants and analysis: [`docs/results.md`](docs/res
 
 ![train val test](results/benchmark-80ep/merged/overview.png)
 
+## 15-label problem (v2r3w) and chosen architecture
+
+The project now also targets a 15-label problem on `cunity/waste30-v2r3w` (12,709 images, frozen val/test, train-only extras). With the same from-scratch recipe (cosine 100 epochs, weight decay 0.1, 3 seeds) the chosen **SE-ResNeXt-50-D (32x4d, 25.6M parameters)** gets **test accuracy 85.6 ± 0.2 and test macro-F1 84.9 ± 0.2**, versus 82.3 ± 0.4 / 81.2 ± 0.5 for the ResNet-50 baseline. Results and comparison of every architecture tried: [`docs/results-waste15-se-resnext-d.md`](docs/results-waste15-se-resnext-d.md). Block-by-block explanation from ResNet-18 to the final network, with paper citations: [`docs/architecture-explained.md`](docs/architecture-explained.md).
+
 ## Pipeline
 
 One notebook runs everything: [`pipeline/waste30-data-pipeline.ipynb`](pipeline/waste30-data-pipeline.ipynb). The same code is split into modules in `src/` for deployment.
@@ -100,6 +104,9 @@ python training/merge_benchmark.py <directory>
 ## Documentation
 
 - [`docs/results.md`](docs/results.md): baseline results, data ablation, model-or-data analysis
+- [`docs/results-waste15-se-resnext-d.md`](docs/results-waste15-se-resnext-d.md): 15-label results and the chosen SE-ResNeXt-50-D
+- [`docs/architecture-explained.md`](docs/architecture-explained.md): architectures explained from ResNet-18 to SE-ResNeXt-50-D, with paper citations
+- [`docs/dataset-v2-report.md`](docs/dataset-v2-report.md): construction of the 15-label dataset v2
 
 - [`docs/waste30-cleaning.md`](docs/waste30-cleaning.md): cleaning method and findings
 - [`docs/external-data.md`](docs/external-data.md): external sources, licences, leak checks, balancing
